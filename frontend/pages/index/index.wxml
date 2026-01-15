@@ -1,0 +1,251 @@
+<!-- index.wxml -->
+<view class="container">
+  <!-- 搜索和筛选区域 - 固定顶部 -->
+  <view class="search-section">
+    <!-- 搜索框和公告按钮 -->
+    <view class="search-header">
+      <!-- 搜索框 -->
+      <view class="search-box compact">
+        <view class="search-input-wrapper">
+          <text class="search-icon">🔍</text>
+          <input 
+            class="search-input" 
+            placeholder="搜索活动..." 
+            value="{{searchKeyword}}"
+            bindinput="onSearchInput"
+          />
+          <text wx:if="{{searchKeyword}}" class="clear-icon" bindtap="onClearSearch">×</text>
+        </view>
+      </view>
+
+      <!-- 公告按钮 - 竖着的三个点 -->
+      <view class="announcement-btn" bindtap="goToAnnouncements">
+        <view class="vertical-dots">
+          <text class="dot">•</text>
+          <text class="dot">•</text>
+          <text class="dot">•</text>
+        </view>
+      </view>
+      <!-- 提醒按钮 -->
+  <view class="notification-btn" bindtap="onCheckNotifications">
+    <text class="notification-icon">🔔</text>
+    <view wx:if="{{hasNewNotification}}" class="notification-badge"></view>
+  </view>
+    </view>
+
+    <!-- 筛选区域 -->
+    <view class="filter-section">
+      <!-- 筛选标签行 -->
+      <scroll-view class="filter-tags-scroll" scroll-x="true" scroll-with-animation="true">
+        <view class="filter-tags">
+          <!-- 运动类型 -->
+          <view class="filter-tag-group">
+            <text class="filter-tag-label">运动类型</text>
+            <view class="filter-tag-options">
+              <text 
+                wx:for="{{sportTypes}}" 
+                wx:key="*this"
+                class="filter-tag-option {{selectedSportType === (item === '全部' ? '' : item) ? 'active' : ''}}"
+                bindtap="onSelectSportType"
+                data-type="{{item}}"
+              >
+                {{item}}
+              </text>
+            </view>
+          </view>
+
+          <!-- 运动水平 -->
+          <view class="filter-tag-group">
+            <text class="filter-tag-label">运动水平</text>
+            <view class="filter-tag-options">
+              <text 
+                wx:for="{{levels}}" 
+                wx:key="*this"
+                class="filter-tag-option {{selectedLevel === (item === '全部' ? '' : item) ? 'active' : ''}}"
+                bindtap="onSelectLevel"
+                data-level="{{item}}"
+              >
+                {{item}}
+              </text>
+            </view>
+          </view>
+
+          <!-- 活动时间 -->
+          <view class="filter-tag-group">
+            <text class="filter-tag-label">活动时间</text>
+            <view class="filter-tag-options">
+              <text 
+                wx:for="{{timeRanges}}" 
+                wx:key="*this"
+                class="filter-tag-option {{selectedTimeRange === (item === '全部' ? '' : item) ? 'active' : ''}}"
+                bindtap="onSelectTimeRange"
+                data-time="{{item}}"
+              >
+                {{item}}
+              </text>
+            </view>
+          </view>
+
+          <!-- 活动地点 -->
+          <view class="filter-tag-group">
+            <text class="filter-tag-label">活动地点</text>
+            <view class="filter-tag-options">
+              <text 
+                wx:for="{{locations}}" 
+                wx:key="*this"
+                class="filter-tag-option {{selectedLocation === (item === '全部' ? '' : item) ? 'active' : ''}}"
+                bindtap="onSelectLocation"
+                data-location="{{item}}"
+              >
+                {{item}}
+              </text>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 已选筛选条件 -->
+    <view wx:if="{{selectedSportType || selectedLevel || selectedTimeRange || selectedLocation}}" class="active-filters">
+      <scroll-view class="active-filters-scroll" scroll-x="true">
+        <text class="active-filter-label">已选:</text>
+        <text wx:if="{{selectedSportType}}" class="active-filter-tag">
+          运动: {{selectedSportType}}
+          <text class="remove-filter" data-type="sport" bindtap="onRemoveFilter">×</text>
+        </text>
+        <text wx:if="{{selectedLevel}}" class="active-filter-tag">
+          水平: {{selectedLevel}}
+          <text class="remove-filter" data-type="level" bindtap="onRemoveFilter">×</text>
+        </text>
+        <text wx:if="{{selectedTimeRange}}" class="active-filter-tag">
+          时间: {{selectedTimeRange}}
+          <text class="remove-filter" data-type="time" bindtap="onRemoveFilter">×</text>
+        </text>
+        <text wx:if="{{selectedLocation}}" class="active-filter-tag">
+          地点: {{selectedLocation}}
+          <text class="remove-filter" data-type="location" bindtap="onRemoveFilter">×</text>
+        </text>
+        <text class="clear-all-filters" bindtap="onClearAllFilters">清除全部</text>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 活动列表区域 - 可滚动 -->
+  <scroll-view class="activities-scroll" scroll-y="true" enable-back-to-top="true">
+    <view class="activities-section">
+      <!-- 顶部操作栏 -->
+      <view class="section-header">
+        <view class="header-left">
+          <text class="section-title">推荐活动</text>
+          <text class="activity-count">{{filteredActivities.length}}个活动</text>
+        </view>
+      </view>
+
+      <!-- 加载状态 -->
+      <view wx:if="{{isLoading}}" class="loading-state">
+        <text class="loading-text">加载中...</text>
+      </view>
+
+      <!-- 错误状态 -->
+      <view wx:elif="{{loadError}}" class="error-state">
+        <text class="error-text">加载失败</text>
+        <button class="retry-btn" bindtap="onRetryLoad">重新加载</button>
+      </view>
+
+      <!-- 空状态 -->
+      <view wx:elif="{{filteredActivities.length === 0 && !isLoading}}" class="empty-state">
+        <text class="empty-icon">🏃</text>
+        <text class="empty-text">暂无活动</text>
+        <text wx:if="{{searchKeyword || selectedSportType || selectedLevel || selectedTimeRange || selectedLocation}}" class="empty-tip">
+          尝试调整搜索或筛选条件
+        </text>
+        <text wx:else class="empty-tip">快去创建第一个活动吧！</text>
+        <button class="create-empty-btn" bindtap="onToggleCreateMenu">创建活动</button>
+      </view>
+
+      <!-- 活动列表 - 网格布局 -->
+      <view wx:else class="activities-grid">
+        <view 
+          wx:for="{{filteredActivities}}" 
+          wx:key="id" 
+          class="activity-card"
+          bindtap="onActivityTap"
+          data-id="{{item.id}}"
+        >
+          <!-- 活动状态标签 -->
+          <view class="card-status {{item.status_class}}">
+            {{item.status_text}}
+          </view>
+          
+          <!-- 活动内容 -->
+          <view class="card-content">
+            <text class="card-title">{{item.title}}</text>
+            
+            <view class="card-meta">
+              <text class="meta-item">
+                <text class="meta-icon">🏃</text>
+                {{item.sport_type}}
+              </text>
+              <text class="meta-item">
+                <text class="meta-icon">📍</text>
+                {{item.location}}
+              </text>
+            </view>
+            
+            <view class="card-meta">
+              <text class="meta-item">
+                <text class="meta-icon">⏰</text>
+                {{item.activity_time}}
+              </text>
+              <text class="meta-item">
+                <text class="meta-icon">👥</text>
+                {{item.current_participants}}/{{item.max_participants}}
+              </text>
+            </view>
+
+            <!-- 活动描述 -->
+            <text class="card-desc" wx:if="{{item.description}}">{{item.description}}</text>
+
+            <!-- 创建者信息 -->
+            <view class="card-creator" wx:if="{{item.creator_info}}">
+              <text class="creator-avatar">👤</text>
+              <text class="creator-name">{{item.creator_info.nickname}}</text>
+              <text wx:if="{{item.creator_info.level}}" class="creator-level">{{item.creator_info.level}}</text>
+            </view>
+          </view>
+          
+          <!-- 点击提示 -->
+          <view class="card-footer">
+            <text class="view-detail">查看详情 →</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 悬浮创建按钮 -->
+  <view class="floating-create-btn" bindtap="onToggleCreateMenu">
+    <text class="floating-create-icon">+</text>
+  </view>
+
+  <!-- 创建活动菜单 -->
+  <view wx:if="{{showCreateMenu}}" class="create-menu-modal">
+    <view class="menu-mask" bindtap="onCloseCreateMenu"></view>
+    <view class="menu-content">
+      <view class="menu-header">
+        <text class="menu-title">创建活动</text>
+        <text class="close-btn" bindtap="onCloseCreateMenu">×</text>
+      </view>
+      <view class="menu-options">
+        <button class="menu-option primary" bindtap="onCreateActivity">
+          <text class="option-icon">➕</text>
+          <text class="option-text">创建运动活动</text>
+        </button>
+        <button class="menu-option secondary" bindtap="onViewMyActivities">
+          <text class="option-icon">📋</text>
+          <text class="option-text">查看我的活动</text>
+        </button>
+      </view>
+    </view>
+  </view>
+</view>

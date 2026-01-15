@@ -1,0 +1,49 @@
+<!-- login.wxml -->
+<view class="login-container" style="background-image: url({{backgroundImages[currentBackgroundIndex]}})">
+  <!-- 背景图切换按钮 -->
+  <view class="background-switcher" bindtap="onSwitchBackground">
+    <text class="switch-icon">🔄</text>
+    <text class="switch-text">切换背景</text>
+  </view>
+
+  <view class="login-header">
+    <text class="title">运动社交平台</text>
+    <text class="subtitle">登录您的账号</text>
+  </view>
+
+  <!-- 直接显示表单，没有卡片容器 -->
+  <view class="input-group">
+    <text class="label">学号</text>
+    <input 
+      class="input" 
+      type="text" 
+      placeholder="请输入学号" 
+      value="{{username}}"
+      bindinput="onUsernameInput"
+    />
+  </view>
+
+  <view class="input-group">
+    <text class="label">密码</text>
+    <input 
+      class="input" 
+      type="password" 
+      placeholder="请输入密码" 
+      value="{{password}}"
+      bindinput="onPasswordInput"
+    />
+  </view>
+
+  <button 
+    class="login-btn {{isLogging ? 'disabled' : ''}}" 
+    bindtap="onLogin"
+    disabled="{{isLogging}}"
+  >
+    {{isLogging ? '登录中...' : '登录'}}
+  </button>
+
+  <view class="register-link">
+    <text>还没有账号？</text>
+    <text class="link" bindtap="onRegister">立即注册</text>
+  </view>
+</view>

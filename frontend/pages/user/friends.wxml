@@ -1,0 +1,56 @@
+<!-- pages/user/friends.wxml -->
+<view class="container">
+  <view class="header">
+    <text class="title">好友管理</text>
+  </view>
+
+  <!-- 搜索添加好友 -->
+  <view class="search-section">
+    <view class="search-box">
+      <input class="search-input" placeholder="输入好友ID或学号搜索" value="{{searchKeyword}}" bindinput="onSearchInput" />
+      <button class="search-btn" bindtap="onSearch">搜索</button>
+    </view>
+  </view>
+
+  <!-- 搜索结果 -->
+  <view class="section" wx:if="{{searchResult}}">
+    <view class="section-title">搜索结果</view>
+    <view class="user-item">
+      <image class="avatar" src="{{searchResult.avatar || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+      <view class="user-info">
+        <text class="nickname">{{searchResult.nickname}}</text>
+        <text class="username">ID: {{searchResult.username}}</text>
+        <text class="department">{{searchResult.department}}</text>
+      </view>
+      <button class="add-btn" bindtap="onAddFriend" data-user-id="{{searchResult.id}}">
+        {{isFriend ? '已添加' : '添加好友'}}
+      </button>
+    </view>
+  </view>
+
+  <!-- 好友列表 -->
+  <view class="section">
+    <view class="section-title">我的好友 ({{friends.length}})</view>
+    <view class="friends-list">
+      <view class="friend-item" wx:for="{{friends}}" wx:key="id">
+        <image class="avatar" src="{{item.avatar || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+        <view class="friend-info">
+          <text class="nickname">{{item.nickname}}</text>
+          <text class="department">{{item.department}}</text>
+          <text class="sport-info">擅长: {{item.skilled_sport}} · {{item.level}}</text>
+        </view>
+        <view class="friend-actions">
+          <button class="chat-btn" bindtap="onStartChat" data-friend="{{item}}">聊天</button>
+          <button class="delete-btn" bindtap="onDeleteFriend" data-friend-id="{{item.id}}">删除</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{friends.length === 0 && !searchResult}}">
+    <text class="empty-icon">👥</text>
+    <text class="empty-text">暂无好友</text>
+    <text class="empty-desc">搜索添加好友开始聊天吧</text>
+  </view>
+</view>

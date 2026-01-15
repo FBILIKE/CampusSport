@@ -1,0 +1,540 @@
+{% extends "layout.html" %}
+{% block title %}系统管理{% endblock %}
+{% block page_title %}举报管理{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <div class="content-card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-flag text-warning me-2"></i>举报列表
+            </h3>
+            <div class="d-flex gap-2">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" class="form-control" id="searchInput" placeholder="搜索举报内容...">
+                </div>
+                <select class="form-select" id="statusFilter" style="width: auto;">
+                    <option value="">所有状态</option>
+                    <option value="pending">待处理</option>
+                    <option value="processing">处理中</option>
+                    <option value="resolved">已解决</option>
+                    <option value="rejected">已拒绝</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover" id="reportsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>举报信息</th>
+                            <th>举报类型</th>
+                            <th>举报人</th>
+                            <th>被举报人</th>
+                            <th>状态</th>
+                            <th>举报时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if reports %}
+                            {% for report in reports %}
+                            <tr data-report-id="{{ report.id }}">
+                                <td>{{ report.id }}</td>
+                                <td>
+                                    <div class="d-flex flex-column">
+                                        <strong class="text-dark mb-1">{{ report.content[:50] }}{% if report.content|length > 50 %}...{% endif %}</strong>
+                                        
+                                        {% if report.evidence %}
+                                            {% set evidence_value = report.evidence %}
+                                            {% set evidence_str = evidence_value | string %}
+                                            {% set has_evidence = evidence_str and evidence_str != 'None' and evidence_str != '' and evidence_str != 'null' %}
+                                            
+                                            {% if has_evidence %}
+                                            <div class="mt-1">
+                                                <small class="text-muted">有附件证据</small>
+                                                <div class="evidence-links mt-1">
+                                                    {% set evidence_list = evidence_str.split(',') %}
+                                                    {% for evidence_url in evidence_list %}
+                                                        {% if evidence_url and evidence_url != 'None' and evidence_url != '' and evidence_url != 'null' %}
+                                                        <a href="{{ evidence_url }}" target="_blank" class="evidence-link" title="{{ evidence_url }}">
+                                                            <i class="fas fa-paperclip me-1"></i>证据{{ loop.index }}
+                                                        </a>
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                </div>
+                                            </div>
+                                            {% else %}
+                                            <div class="mt-1">
+                                                <small class="text-muted">无附件证据</small>
+                                            </div>
+                                            {% endif %}
+                                        {% else %}
+                                            <div class="mt-1">
+                                                <small class="text-muted">无附件证据</small>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">
+                                        {{ report.report_type_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="rounded-circle bg-secondary me-2 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;">
+                                            <i class="fas fa-user text-white"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold">{{ report.reporter.nickname if report.reporter else '用户已删除' }}</div>
+                                            <small class="text-muted">ID: {{ report.reporter_id }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="rounded-circle bg-secondary me-2 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;">
+                                            <i class="fas fa-user text-white"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold">{{ report.reported_user.nickname if report.reported_user else '用户已删除' }}</div>
+                                            <small class="text-muted">ID: {{ report.reported_user_id }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge status-badge status-{{ report.status }} px-2 py-1">
+                                        {% if report.status == 'pending' %}
+                                            <i class="fas fa-clock me-1"></i>待处理
+                                        {% elif report.status == 'processing' %}
+                                            <i class="fas fa-cog me-1"></i>处理中
+                                        {% elif report.status == 'resolved' %}
+                                            <i class="fas fa-check me-1"></i><span style="color: #198754;">已解决</span>
+                                        {% elif report.status == 'rejected' %}
+                                            <i class="fas fa-times me-1"></i>已拒绝
+                                        {% else %}{{ report.status }}{% endif %}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if report.created_at %}
+                                    {{ report.created_at.strftime('%Y-%m-%d %H:%M') }}
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <button class="btn btn-outline-primary" onclick="viewReportDetails({{ report.id }})" title="查看详情">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        {% if report.status == 'pending' %}
+                                        <button class="btn btn-outline-warning" onclick="startProcessing({{ report.id }})" title="开始处理">
+                                            <i class="fas fa-play"></i>
+                                        </button>
+                                        <button class="btn btn-outline-danger" onclick="rejectReport({{ report.id }})" title="拒绝举报">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                        {% elif report.status == 'processing' %}
+                                        <button class="btn btn-outline-success" onclick="resolveReport({{ report.id }})" title="标记解决">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                        {% endif %}
+                                        <button class="btn btn-outline-info" onclick="addAdminNotes({{ report.id }})" title="添加备注">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">
+                                    <i class="fas fa-flag fa-2x mb-2"></i>
+                                    <br>暂无举报数据
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 举报详情模态框 -->
+<div class="modal fade" id="reportDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">举报详情</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="reportDetailContent">
+                <!-- 详情内容将通过JavaScript动态加载 -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 添加备注模态框 -->
+<div class="modal fade" id="notesModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">添加管理员备注</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="notesForm">
+                    <input type="hidden" id="reportId">
+                    <div class="mb-3">
+                        <label for="adminNotes" class="form-label">备注内容</label>
+                        <textarea class="form-control" id="adminNotes" rows="4" placeholder="请输入处理备注..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" onclick="saveAdminNotes()">保存备注</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // 搜索功能
+    document.getElementById('searchInput').addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        const rows = document.querySelectorAll('#reportsTable tbody tr');
+        
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(searchTerm) ? '' : 'none';
+        });
+    });
+
+    // 状态筛选
+    document.getElementById('statusFilter').addEventListener('change', function(e) {
+        const status = e.target.value;
+        const rows = document.querySelectorAll('#reportsTable tbody tr');
+        
+        rows.forEach(row => {
+            if (!status) {
+                row.style.display = '';
+                return;
+            }
+            
+            const statusBadge = row.querySelector('.status-badge');
+            if (statusBadge) {
+                const rowStatus = statusBadge.className.includes('status-' + status);
+                row.style.display = rowStatus ? '' : 'none';
+            }
+        });
+    });
+
+    // 获取状态徽章类名
+    function getStatusBadgeClass(status) {
+        switch(status) {
+            case 'pending': return 'bg-warning';
+            case 'processing': return 'bg-primary';
+            case 'resolved': return 'bg-success';
+            case 'rejected': return 'bg-danger';
+            default: return 'bg-secondary';
+        }
+    }
+
+    // 获取状态文本
+    function getStatusText(status) {
+        switch(status) {
+            case 'pending': return '待处理';
+            case 'processing': return '处理中';
+            case 'resolved': return '已解决';
+            case 'rejected': return '已拒绝';
+            default: return status;
+        }
+    }
+
+    // 显示Toast消息
+    function showToast(message, type = 'success') {
+        // 简单的消息提示实现
+        const toast = document.createElement('div');
+        toast.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+        toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+        toast.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        document.body.appendChild(toast);
+        
+        // 3秒后自动移除
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.parentNode.removeChild(toast);
+            }
+        }, 3000);
+    }
+
+    // 开始处理举报
+    function startProcessing(reportId) {
+        if (!confirm('确定要开始处理这个举报吗？')) return;
+        
+        fetch(`/admin/api/reports/${reportId}/process`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showToast('举报状态已更新为处理中', 'success');
+                // 刷新页面以更新状态
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                showToast('操作失败: ' + data.error, 'danger');
+            }
+        })
+        .catch(error => {
+            console.error('开始处理失败:', error);
+            showToast('网络错误: ' + error.message, 'danger');
+        });
+    }
+
+    // 解决举报
+    function resolveReport(reportId) {
+        if (!confirm('确定要标记这个举报为已解决吗？')) return;
+        
+        fetch(`/admin/api/reports/${reportId}/resolve`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showToast('举报已标记为已解决', 'success');
+                // 刷新页面以更新状态
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                showToast('操作失败: ' + data.error, 'danger');
+            }
+        })
+        .catch(error => {
+            console.error('解决举报失败:', error);
+            showToast('网络错误: ' + error.message, 'danger');
+        });
+    }
+
+    // 拒绝举报
+    function rejectReport(reportId) {
+        if (!confirm('确定要拒绝这个举报吗？此操作不可撤销。')) return;
+        
+        fetch(`/admin/api/reports/${reportId}/reject`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showToast('举报已拒绝', 'success');
+                // 刷新页面以更新状态
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                showToast('操作失败: ' + data.error, 'danger');
+            }
+        })
+        .catch(error => {
+            console.error('拒绝举报失败:', error);
+            showToast('网络错误: ' + error.message, 'danger');
+        });
+    }
+
+    // 添加管理员备注
+    function addAdminNotes(reportId) {
+        document.getElementById('reportId').value = reportId;
+        document.getElementById('adminNotes').value = '';
+        
+        // 获取当前备注信息（可选）
+        fetch(`/admin/api/reports/${reportId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.report.admin_notes) {
+                    document.getElementById('adminNotes').value = data.report.admin_notes;
+                }
+            })
+            .catch(error => {
+                console.error('获取备注失败:', error);
+            });
+        
+        new bootstrap.Modal(document.getElementById('notesModal')).show();
+    }
+
+    // 保存管理员备注
+    function saveAdminNotes() {
+        const reportId = document.getElementById('reportId').value;
+        const notes = document.getElementById('adminNotes').value;
+        
+        fetch(`/admin/api/reports/${reportId}/notes`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                notes: notes
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showToast('备注保存成功', 'success');
+                bootstrap.Modal.getInstance(document.getElementById('notesModal')).hide();
+            } else {
+                showToast('保存失败: ' + data.error, 'danger');
+            }
+        })
+        .catch(error => {
+            console.error('保存备注失败:', error);
+            showToast('网络错误: ' + error.message, 'danger');
+        });
+    }
+
+    // 查看举报详情
+    function viewReportDetails(reportId) {
+        console.log('查看举报详情:', reportId);
+        
+        fetch(`/admin/api/reports/${reportId}`)
+            .then(response => response.json())
+            .then(data => {
+                console.log('举报详情API响应:', data);
+                
+                if (data.success) {
+                    const report = data.report;
+                    
+                    // 安全构建证据图片HTML
+                    let evidenceHtml = '';
+                    if (report.evidence && report.evidence !== 'None' && report.evidence !== '' && report.evidence !== 'null') {
+                        try {
+                            const evidenceStr = String(report.evidence);
+                            const evidenceList = evidenceStr.split(',');
+                            const validEvidence = evidenceList.filter(url => 
+                                url && url !== 'None' && url !== '' && url !== 'null'
+                            );
+                            
+                            if (validEvidence.length > 0) {
+                                evidenceHtml = `
+                                    <div class="row mt-3">
+                                        <div class="col-12">
+                                            <strong>证据附件 (${validEvidence.length}个):</strong>
+                                            <div class="mt-2">
+                                                ${validEvidence.map((url, index) => 
+                                                    `<a href="${url}" target="_blank" class="btn btn-sm btn-outline-primary me-2 mb-2">
+                                                        <i class="fas fa-paperclip me-1"></i>证据${index + 1}
+                                                    </a>`
+                                                ).join('')}
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            } else {
+                                evidenceHtml = `<div class="row mt-3"><div class="col-12"><strong>证据附件:</strong> <span class="text-muted">无有效证据URL</span></div></div>`;
+                            }
+                        } catch (error) {
+                            console.error('处理证据时出错:', error);
+                            evidenceHtml = `<div class="row mt-3"><div class="col-12"><strong>证据附件:</strong> <span class="text-muted">证据数据格式错误</span></div></div>`;
+                        }
+                    } else {
+                        evidenceHtml = `<div class="row mt-3"><div class="col-12"><strong>证据附件:</strong> <span class="text-muted">无附件证据</span></div></div>`;
+                    }
+                    
+                    const detailContent = `
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>举报ID:</strong> ${report.id}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>举报类型:</strong> ${report.report_type_display || report.report_type}
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <strong>举报人:</strong> ${report.reporter_nickname || '用户已删除'} (ID: ${report.reporter_id || '未知'})
+                            </div>
+                            <div class="col-md-6">
+                                <strong>被举报人:</strong> ${report.reported_user_nickname || '用户已删除'} (ID: ${report.reported_user_id || '未知'})
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <strong>举报内容:</strong>
+                                <p class="mt-2 border p-3 rounded">${report.content}</p>
+                            </div>
+                        </div>
+                        ${evidenceHtml}
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <strong>举报时间:</strong> ${new Date(report.created_at).toLocaleString()}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>处理状态:</strong> 
+                                <span class="badge ${getStatusBadgeClass(report.status)}">
+                                    ${getStatusText(report.status)}
+                                </span>
+                            </div>
+                        </div>
+                        ${report.resolved_at ? `
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <strong>处理完成时间:</strong> ${new Date(report.resolved_at).toLocaleString()}
+                            </div>
+                        </div>
+                        ` : ''}
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <strong>管理员备注:</strong>
+                                <p class="mt-2 ${report.admin_notes ? '' : 'text-muted'}">
+                                    ${report.admin_notes || '暂无备注'}
+                                </p>
+                            </div>
+                        </div>
+                    `;
+                    document.getElementById('reportDetailContent').innerHTML = detailContent;
+                    new bootstrap.Modal(document.getElementById('reportDetailModal')).show();
+                } else {
+                    showToast('获取举报详情失败: ' + data.error, 'danger');
+                }
+            })
+            .catch(error => {
+                console.error('获取举报详情失败:', error);
+                showToast('网络错误: ' + error.message, 'danger');
+            });
+    }
+</script>
+
+<style>
+.evidence-link {
+    font-size: 0.75rem;
+    padding: 0.1rem 0.3rem;
+    border: 1px solid #dee2e6;
+    border-radius: 0.25rem;
+    text-decoration: none;
+    color: #6c757d;
+    margin-right: 0.25rem;
+}
+.evidence-link:hover {
+    background-color: #f8f9fa;
+    color: #495057;
+}
+.evidence-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+</style>
+{% endblock %}

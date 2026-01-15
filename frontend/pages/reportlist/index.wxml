@@ -1,0 +1,128 @@
+<!--pages/reportlist/index.wxml-->
+<view class="report-list-page">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <view class="header-left">
+      <view class="back-btn" bindtap="onNavigateBack">
+        <text class="icon">←</text>
+        <text>返回</text>
+      </view>
+    </view>
+    <view class="header-title">我的举报记录</view>
+    <view class="header-right">
+      <view class="refresh-btn" bindtap="onRefresh">刷新</view>
+    </view>
+  </view>
+
+  <!-- 筛选选项卡 -->
+  <view class="filter-tabs">
+    <view 
+      class="filter-tab {{currentFilter === 'all' ? 'active' : ''}}"
+      data-filter="all"
+      bindtap="onFilterChange"
+    >
+      全部
+    </view>
+    <view 
+      class="filter-tab {{currentFilter === 'pending' ? 'active' : ''}}"
+      data-filter="pending"
+      bindtap="onFilterChange"
+    >
+      待处理
+    </view>
+    <view 
+      class="filter-tab {{currentFilter === 'processing' ? 'active' : ''}}"
+      data-filter="processing"
+      bindtap="onFilterChange"
+    >
+      处理中
+    </view>
+    <view 
+      class="filter-tab {{currentFilter === 'resolved' ? 'active' : ''}}"
+      data-filter="resolved"
+      bindtap="onFilterChange"
+    >
+      已处理
+    </view>
+    <view 
+      class="filter-tab {{currentFilter === 'rejected' ? 'active' : ''}}"
+      data-filter="rejected"
+      bindtap="onFilterChange"
+    >
+      已拒绝
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-section" wx:if="{{isCheckingLogin || isLoading}}">
+    <view class="loading-text">
+      <text wx:if="{{isCheckingLogin}}">检查登录状态...</text>
+      <text wx:else>加载中...</text>
+    </view>
+  </view>
+
+  <!-- 举报记录列表 - 使用滑动容器 -->
+  <scroll-view 
+    class="report-list-scroll" 
+    scroll-y 
+    bindscrolltolower="onLoadMore"
+    enhanced
+    show-scrollbar="{{false}}"
+    wx:else
+  >
+    <view class="report-list-content">
+      <block wx:for="{{filteredReports}}" wx:key="id">
+        <view class="report-item" data-id="{{item.id}}" bindtap="onViewReportDetail">
+          <!-- 举报基本信息 -->
+          <view class="report-header">
+            <view class="report-type">{{getReportTypeLabel(item.report_type)}}</view>
+            <view class="report-status {{getStatusClass(item.status)}}">
+              {{getStatusText(item.status)}}
+            </view>
+          </view>
+          
+          <!-- 举报内容 -->
+          <view class="report-content">
+            <text class="content-text">{{item.content}}</text>
+          </view>
+          
+          <!-- 被举报用户信息 -->
+          <view class="reported-user">
+            <text class="label">被举报用户：</text>
+            <text class="name">{{item.reported_user_info.nickname || '未知用户'}}</text>
+          </view>
+          
+          <!-- 时间和证据 -->
+          <view class="report-footer">
+            <view class="report-time">{{formatTime(item.created_at)}}</view>
+            <view class="report-evidence" wx:if="{{item.evidence}}">
+              有附件
+            </view>
+          </view>
+          
+          <!-- 管理员备注 -->
+          <view class="admin-notes" wx:if="{{item.admin_notes}}">
+            <text class="notes-label">管理员备注：</text>
+            <text class="notes-content">{{item.admin_notes}}</text>
+          </view>
+        </view>
+      </block>
+
+      <!-- 空状态 -->
+      <view class="empty-state" wx:if="{{filteredReports.length === 0 && !isLoading}}">
+        <view class="empty-icon">📝</view>
+        <view class="empty-text">暂无举报记录</view>
+        <view class="empty-subtext">您还没有提交过举报</view>
+      </view>
+
+      <!-- 加载更多 -->
+      <view class="load-more" wx:if="{{hasMore && filteredReports.length > 0}}">
+        <text>加载更多...</text>
+      </view>
+      
+      <view class="no-more" wx:if="{{!hasMore && filteredReports.length > 0}}">
+        <text>没有更多数据了</text>
+      </view>
+    </view>
+  </scroll-view>
+</view>

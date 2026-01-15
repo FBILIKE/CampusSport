@@ -1,0 +1,309 @@
+{% extends "layout.html" %}
+{% block title %}管理系统{% endblock %}
+{% block page_title %}活动管理{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <div class="content-card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-calendar-alt text-primary me-2"></i>活动列表
+            </h3>
+            <div class="d-flex gap-2">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" class="form-control" id="searchInput" placeholder="搜索活动...">
+                </div>
+                <select class="form-select" id="statusFilter" style="width: auto;">
+                    <option value="">所有状态</option>
+                    <option value="pending">待审核</option>
+                    <option value="approved">已通过</option>
+                    <option value="rejected">已拒绝</option>
+                    <option value="ended">已结束</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover" id="activitiesTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>活动信息</th>
+                            <th>运动类型</th>
+                            <th>活动时间</th>
+                            <th>地点</th>
+                            <th>人数</th>
+                            <th>状态</th>
+                            <th>创建时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if activities %}
+                            {% for activity in activities %}
+                            <tr data-activity-id="{{ activity.id }}">
+                                <td>{{ activity.id }}</td>
+                                <td>
+                                    <div class="d-flex flex-column">
+                                        <strong class="text-dark mb-1">{{ activity.title }}</strong>
+                                        {% if activity.description %}
+                                        <small class="text-muted">{{ activity.description[:50] }}{% if activity.description|length > 50 %}...{% endif %}</small>
+                                        {% endif %}
+                                        <small class="text-muted">创建者: {{ activity.creator.nickname if activity.creator else '未知' }}</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">
+                                        {{ activity.sport_type }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if activity.activity_time %}
+                                        <div class="d-flex flex-column">
+                                            <span class="fw-semibold">{{ activity.activity_time.strftime('%m-%d %H:%M') }}</span>
+                                            <small class="text-muted">{{ activity.activity_time.strftime('%Y') }}</small>
+                                        </div>
+                                    {% else %}
+                                        <span class="text-muted">未设置</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ activity.location }}</td>
+                                <td>
+                                    {% set participant_count = activity.participants|selectattr('status', 'equalto', 'joined')|list|length %}
+                                    <div class="progress" style="height: 6px;">
+                                        {% set percentage = (participant_count / activity.max_participants * 100) if activity.max_participants > 0 else 0 %}
+                                        <div class="progress-bar 
+                                            {% if percentage >= 80 %}bg-success
+                                            {% elif percentage >= 50 %}bg-info
+                                            {% else %}bg-warning
+                                            {% endif %}" 
+                                             style="width: {{ percentage }}%">
+                                        </div>
+                                    </div>
+                                    <small class="text-muted">{{ participant_count }}/{{ activity.max_participants }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge status-badge status-{{ activity.status }} px-2 py-1">
+                                        {% if activity.status == 'pending' %}
+                                            <i class="fas fa-clock me-1"></i>待审核
+                                        {% elif activity.status == 'approved' %}
+                                            <i class="fas fa-check me-1"></i>已通过
+                                        {% elif activity.status == 'rejected' %}
+                                            <i class="fas fa-times me-1"></i>已拒绝
+                                        {% elif activity.status == 'ended' %}
+                                            <i class="fas fa-flag me-1"></i>已结束
+                                        {% else %}{{ activity.status }}{% endif %}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if activity.created_at %}
+                                    {{ activity.created_at.strftime('%m-%d %H:%M') }}
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <button class="btn btn-outline-primary" onclick="viewActivityDetails({{ activity.id }})" title="查看详情">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        {% if activity.status == 'pending' %}
+                                        <button class="btn btn-outline-success" onclick="approveActivity({{ activity.id }})" title="通过审核">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                        <button class="btn btn-outline-warning" onclick="rejectActivity({{ activity.id }})" title="拒绝审核">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                        {% endif %}
+                                        <button class="btn btn-outline-danger" onclick="deleteActivity({{ activity.id }})" title="删除活动">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="9" class="text-center text-muted py-4">
+                                    <i class="fas fa-calendar-times fa-2x mb-2"></i>
+                                    <br>暂无活动数据
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 活动详情模态框 -->
+<div class="modal fade" id="activityDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">活动详情</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="activityDetailContent">
+                <!-- 详情内容将通过JavaScript动态加载 -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // 搜索功能
+    document.getElementById('searchInput').addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        const rows = document.querySelectorAll('#activitiesTable tbody tr');
+        
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(searchTerm) ? '' : 'none';
+        });
+    });
+
+    // 状态筛选
+    document.getElementById('statusFilter').addEventListener('change', function(e) {
+        const status = e.target.value;
+        const rows = document.querySelectorAll('#activitiesTable tbody tr');
+        
+        rows.forEach(row => {
+            if (!status) {
+                row.style.display = '';
+                return;
+            }
+            
+            const statusBadge = row.querySelector('.status-badge');
+            if (statusBadge) {
+                const rowStatus = statusBadge.className.includes('status-' + status);
+                row.style.display = rowStatus ? '' : 'none';
+            }
+        });
+    });
+
+    // 查看活动详情
+    function viewActivityDetails(activityId) {
+        fetch('/api/activities/' + activityId)
+            .then(response => response.json())
+            .then(data => {
+                if (data.code === 200) {
+                    const activity = data.data;
+                    const detailContent = `
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>活动标题:</strong> ${activity.title}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>运动类型:</strong> ${activity.sport_type}
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <strong>活动时间:</strong> ${new Date(activity.activity_time).toLocaleString()}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>活动地点:</strong> ${activity.location}
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <strong>参与人数:</strong> ${activity.current_participants || 0}/${activity.max_participants}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>状态:</strong> <span class="badge status-badge status-${activity.status}">${activity.status}</span>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <strong>活动描述:</strong>
+                                <p class="mt-2">${activity.description || '无描述'}</p>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <strong>创建者:</strong> ${activity.creator_nickname || '未知'}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>创建时间:</strong> ${new Date(activity.created_at).toLocaleString()}
+                            </div>
+                        </div>
+                    `;
+                    document.getElementById('activityDetailContent').innerHTML = detailContent;
+                    new bootstrap.Modal(document.getElementById('activityDetailModal')).show();
+                } else {
+                    showToast('获取活动详情失败', 'danger');
+                }
+            })
+            .catch(error => {
+                showToast('网络错误: ' + error.message, 'danger');
+            });
+    }
+
+    // 通过活动审核
+    function approveActivity(activityId) {
+        showConfirm('确定要通过这个活动吗？', function() {
+            fetch('/admin/api/activities/' + activityId + '/approve', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('活动审核通过', 'success');
+                    setTimeout(function() { location.reload(); }, 1000);
+                } else {
+                    showToast('操作失败: ' + data.error, 'danger');
+                }
+            })
+            .catch(error => {
+                showToast('网络错误: ' + error.message, 'danger');
+            });
+        });
+    }
+
+    // 拒绝活动审核
+    function rejectActivity(activityId) {
+        showConfirm('确定要拒绝这个活动吗？', function() {
+            fetch('/admin/api/activities/' + activityId + '/reject', {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('活动已拒绝', 'success');
+                    setTimeout(function() { location.reload(); }, 1000);
+                } else {
+                    showToast('操作失败: ' + data.error, 'danger');
+                }
+            })
+            .catch(error => {
+                showToast('网络错误: ' + error.message, 'danger');
+            });
+        });
+    }
+
+    // 删除活动
+    function deleteActivity(activityId) {
+        showConfirm('确定要删除这个活动吗？此操作不可恢复。', function() {
+            fetch('/api/activities/' + activityId, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.code === 200) {
+                    showToast('活动删除成功', 'success');
+                    document.querySelector('tr[data-activity-id="' + activityId + '"]').remove();
+                } else {
+                    showToast('删除失败: ' + data.message, 'danger');
+                }
+            })
+            .catch(error => {
+                showToast('网络错误: ' + error.message, 'danger');
+            });
+        });
+    }
+</script>
+{% endblock %}

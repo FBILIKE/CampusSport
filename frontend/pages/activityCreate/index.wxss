@@ -1,0 +1,740 @@
+/* pages/activityCreate/index.wxss */
+
+
+.my-activities-page {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+/* 滑动容器 */
+.my-activities-scroll {
+  height: 100vh;
+  background-color: #f5f5f5;
+  padding: 20rpx;
+  box-sizing: border-box;
+}
+
+.page-header {
+  padding: 30rpx 0;
+  text-align: center;
+}
+
+.page-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.loading-state {
+  text-align: center;
+  padding: 100rpx 0;
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #999;
+}
+
+.activities-container {
+  margin-bottom: 40rpx;
+}
+
+/* 活动项样式 */
+.activity-item {
+  background: white;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.05);
+  transition: all 0.3s ease;
+}
+
+.activity-item:active {
+  transform: translateY(-2rpx);
+  box-shadow: 0 6rpx 20rpx rgba(0,0,0,0.1);
+}
+
+.activity-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.activity-type {
+  background: #007AFF;
+  color: white;
+  padding: 8rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+}
+
+/* 状态样式 */
+.activity-status {
+  font-size: 24rpx;
+  padding: 8rpx 16rpx;
+  border-radius: 20rpx;
+  font-weight: 500;
+}
+
+.activity-status.pending {
+  background: #FF9500;
+  color: white;
+}
+
+.activity-status.approved {
+  background: #34C759;
+  color: white;
+}
+
+.activity-status.rejected {
+  background: #FF3B30;
+  color: white;
+}
+
+.activity-status.ended {
+  background: #8E8E93;
+  color: white;
+}
+
+.activity-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+  display: block;
+  line-height: 1.4;
+}
+
+.activity-info {
+  margin-bottom: 20rpx;
+}
+
+.activity-time, .activity-location {
+  display: block;
+  font-size: 26rpx;
+  color: #666;
+  margin-bottom: 10rpx;
+  line-height: 1.4;
+}
+
+.activity-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.activity-participants {
+  font-size: 26rpx;
+  color: #666;
+  font-weight: 500;
+}
+
+.activity-actions {
+  display: flex;
+  gap: 16rpx;
+}
+
+.action-btn {
+  font-size: 24rpx;
+  padding: 8rpx 16rpx;
+  border-radius: 8rpx;
+  font-weight: 500;
+}
+
+.action-btn.edit {
+  background: #e6f7ff;
+  color: #1890ff;
+  border: 1rpx solid #1890ff;
+}
+
+.action-btn.delete {
+  background: #fff2f0;
+  color: #ff4d4f;
+  border: 1rpx solid #ff4d4f;
+}
+
+/* 审核状态样式 */
+.approval-status {
+  margin-top: 16rpx;
+  padding: 16rpx;
+  border-radius: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.approval-text {
+  font-size: 24rpx;
+  font-weight: 500;
+  display: block;
+  text-align: center;
+}
+
+.approval-text.pending {
+  background: #FFF9C4;
+  color: #F57C00;
+}
+
+.approval-text.rejected {
+  background: #FFCDD2;
+  color: #D32F2F;
+}
+
+.approval-text.ended {
+  background: #F5F5F5;
+  color: #666;
+}
+
+.activity-description {
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.5;
+  background: #f8f9fa;
+  padding: 20rpx;
+  border-radius: 8rpx;
+  margin-top: 16rpx;
+}
+
+/* 空状态样式 */
+.empty-state {
+  text-align: center;
+  padding: 120rpx 40rpx;
+  background: white;
+  border-radius: 16rpx;
+  margin: 40rpx 0;
+}
+
+.empty-icon {
+  font-size: 80rpx;
+  display: block;
+  margin-bottom: 30rpx;
+  opacity: 0.6;
+}
+
+.empty-text {
+  font-size: 32rpx;
+  color: #333;
+  display: block;
+  margin-bottom: 20rpx;
+  font-weight: 500;
+}
+
+.empty-tip {
+  font-size: 26rpx;
+  color: #999;
+  display: block;
+  margin-bottom: 40rpx;
+  line-height: 1.4;
+}
+
+.empty-btn {
+  background: #007AFF;
+  color: white;
+  border: none;
+  border-radius: 50rpx;
+  padding: 20rpx 60rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+/* 刷新区域 */
+.refresh-area {
+  text-align: center;
+  padding: 40rpx;
+  background: white;
+  border-radius: 16rpx;
+  margin-top: 20rpx;
+}
+
+.refresh-text {
+  font-size: 28rpx;
+  color: #999;
+}
+
+/* ========== 创建活动样式 ========== */
+.form-section {
+  background: white;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin: 20rpx;
+}
+
+.form-item {
+  margin-bottom: 30rpx;
+}
+
+.label {
+  display: block;
+  font-size: 28rpx;
+  color: #333;
+  margin-bottom: 16rpx;
+  font-weight: 500;
+}
+
+.input, .picker, .textarea {
+  width: 100%;
+  padding: 20rpx;
+  border: 2rpx solid #e8e8e8;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  color: #333;
+  box-sizing: border-box;
+}
+
+.textarea {
+  min-height: 200rpx;
+}
+
+.submit-btn {
+  background: #007AFF;
+  color: white;
+  border: none;
+  border-radius: 12rpx;
+  padding: 24rpx;
+  font-size: 32rpx;
+  width: 100%;
+  margin-top: 40rpx;
+}
+
+/* ========== 日历和时间选择器样式 ========== */
+.calendar-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 999;
+}
+
+.calendar-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.calendar-container {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: white;
+  border-radius: 24rpx 24rpx 0 0;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.calendar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx;
+  border-bottom: 2rpx solid #f0f0f0;
+}
+
+.calendar-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.close-btn {
+  font-size: 40rpx;
+  color: #999;
+  padding: 10rpx 20rpx;
+}
+
+.calendar-body {
+  padding: 30rpx;
+}
+
+.month-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30rpx;
+}
+
+.nav-btn {
+  font-size: 36rpx;
+  color: #07c160;
+  padding: 20rpx 30rpx;
+}
+
+.month-text {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.week-header {
+  display: flex;
+  margin-bottom: 20rpx;
+}
+
+.week-day {
+  flex: 1;
+  text-align: center;
+  font-size: 28rpx;
+  color: #666;
+  padding: 16rpx 0;
+}
+
+.date-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 40rpx;
+}
+
+.date-cell {
+  width: 14.28%;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  margin-bottom: 10rpx;
+}
+
+.date-cell.current-month {
+  color: #333;
+}
+
+.date-cell.other-month {
+  color: #ccc;
+}
+
+.date-cell.today {
+  background: #e6f7ff;
+  color: #1890ff;
+}
+
+.date-cell.selected {
+  background: #07c160;
+  color: white;
+}
+
+.date-text {
+  font-size: 28rpx;
+}
+
+.calendar-footer {
+  padding: 30rpx;
+  border-top: 2rpx solid #f0f0f0;
+}
+
+.confirm-btn {
+  background: #07c160;
+  color: white;
+  border: none;
+  border-radius: 12rpx;
+  padding: 24rpx;
+  font-size: 32rpx;
+  width: 100%;
+}
+
+/* 时间选择器样式 */
+.time-picker-body {
+  padding: 30rpx;
+}
+
+.selected-date {
+  text-align: center;
+  font-size: 32rpx;
+  color: #333;
+  margin-bottom: 40rpx;
+  font-weight: 500;
+}
+
+.time-picker-container {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 40rpx;
+}
+
+.time-picker-column {
+  text-align: center;
+  flex: 1;
+}
+
+.time-label {
+  display: block;
+  font-size: 28rpx;
+  color: #666;
+  margin-bottom: 20rpx;
+}
+
+.time-picker {
+  background: #f8f9fa;
+  border-radius: 12rpx;
+  padding: 30rpx 20rpx;
+  margin: 0 20rpx;
+}
+
+.time-value {
+  font-size: 32rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+.selected-time-display {
+  text-align: center;
+  font-size: 28rpx;
+  color: #07c160;
+  background: #f0f9f4;
+  padding: 20rpx;
+  border-radius: 12rpx;
+  margin-bottom: 20rpx;
+}
+
+/* 旧的列表样式 - 已由新设计替代 */
+.list-section {
+  background: white;
+  border-radius: 16rpx;
+  padding: 30rpx;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30rpx;
+}
+
+.section-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.activity-count {
+  font-size: 28rpx;
+  color: #666;
+}
+
+.old-activity-item {
+  border: 2rpx solid #f0f0f0;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+}
+
+.old-activity-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20rpx;
+}
+
+.old-activity-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  flex: 1;
+  margin-right: 20rpx;
+}
+
+.old-activity-actions {
+  display: flex;
+  gap: 20rpx;
+}
+
+.old-action-btn {
+  font-size: 24rpx;
+  padding: 8rpx 16rpx;
+  border-radius: 8rpx;
+}
+
+.old-action-btn.edit {
+  background: #e6f7ff;
+  color: #1890ff;
+}
+
+.old-action-btn.delete {
+  background: #fff2f0;
+  color: #ff4d4f;
+}
+
+.audit-notice {
+  background: #fff7e6;
+  border: 2rpx solid #ffd591;
+  border-radius: 8rpx;
+  padding: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+.audit-notice.rejected {
+  background: #fff2f0;
+  border-color: #ffccc7;
+}
+
+.audit-text {
+  font-size: 24rpx;
+  color: #d46b08;
+}
+
+.old-activity-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.old-info-item {
+  font-size: 26rpx;
+  color: #666;
+  background: #f5f5f5;
+  padding: 8rpx 16rpx;
+  border-radius: 8rpx;
+}
+
+.old-activity-desc {
+  font-size: 28rpx;
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 20rpx;
+  display: block;
+}
+
+.old-activity-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.old-status {
+  font-size: 26rpx;
+  padding: 8rpx 16rpx;
+  border-radius: 8rpx;
+}
+
+.old-status.pending {
+  background: #e6f7ff;
+  color: #1890ff;
+}
+
+.old-status.approved {
+  background: #f6ffed;
+  color: #52c41a;
+}
+
+.old-status.rejected {
+  background: #fff2f0;
+  color: #ff4d4f;
+}
+
+.old-view-detail {
+  font-size: 26rpx;
+  color: #07c160;
+}
+
+/* 旧的状态样式 - 已由新设计替代 */
+.status-notice {
+  padding: 16rpx;
+  border-radius: 8rpx;
+  margin-bottom: 20rpx;
+  font-size: 24rpx;
+}
+
+.status-notice.pending {
+  background: #fff7e6;
+  border: 2rpx solid #ffd591;
+}
+
+.status-notice.approved {
+  background: #f6ffed;
+  border: 2rpx solid #b7eb8f;
+}
+
+.status-notice.rejected {
+  background: #fff2f0;
+  border: 2rpx solid #ffccc7;
+}
+
+.status-notice.ended {
+  background: #f0f0f0;
+  border: 2rpx solid #d9d9d9;
+}
+
+.status-text {
+  color: #333;
+  font-size: 24rpx;
+}
+
+/* 旧的被拒绝活动样式 - 已由新设计替代 */
+.rejected-activity {
+  border: 2rpx solid #ffccc7;
+  background: #fffaf9;
+}
+
+.rejected-actions {
+  margin-top: 20rpx;
+  padding: 20rpx;
+  background: #fff2f0;
+  border-radius: 8rpx;
+  text-align: center;
+}
+
+.rejected-tip {
+  display: block;
+  font-size: 24rpx;
+  color: #ff4d4f;
+  margin-bottom: 16rpx;
+}
+
+.re-edit-btn {
+  background: #ff4d4f;
+  color: white;
+  border: none;
+  border-radius: 8rpx;
+  padding: 12rpx 24rpx;
+  font-size: 24rpx;
+}
+
+/* 旧的空状态样式 - 已由新设计替代 */
+.old-empty-state {
+  text-align: center;
+  padding: 100rpx 0;
+}
+
+.old-empty-text {
+  display: block;
+  font-size: 28rpx;
+  color: #999;
+  margin-bottom: 40rpx;
+}
+
+.old-create-btn {
+  background: #07c160;
+  color: white;
+  border: none;
+  border-radius: 12rpx;
+  padding: 20rpx 40rpx;
+  font-size: 28rpx;
+}
+
+/* 旧的刷新区域样式 - 已由新设计替代 */
+.old-refresh-area {
+  text-align: center;
+  padding: 40rpx;
+}
+
+.old-refresh-text {
+  font-size: 28rpx;
+  color: #999;
+}
+
+/* 旧的滑动容器样式 - 已由新设计替代 */
+.old-my-activities-scroll {
+  height: 100vh;
+  background: #f8f9fa;
+}
+
+/* 旧的活动列表容器样式 - 已由新设计替代 */
+.old-activity-list {
+  padding: 20rpx;
+}

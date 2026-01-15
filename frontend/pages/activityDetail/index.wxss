@@ -1,0 +1,549 @@
+/* pages/activityDetail/index.wxss */
+.container {
+  background: white;
+  min-height: 100vh;
+  width: 100vw;
+  padding: 0;
+  padding-bottom: 120rpx; /* 减少底部padding，因为输入框固定了 */
+}
+
+/* 活动信息 */
+.activity-section {
+  padding: 30rpx;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  margin-bottom: 25rpx;
+  width: 100%;
+}
+
+.avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+
+.user-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.username {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  display: block;
+  margin-bottom: 5rpx;
+  width: 100%;
+  word-break: break-all;
+}
+
+.user-level {
+  font-size: 24rpx;
+  color: #666;
+  display: block;
+}
+
+.activity-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  display: block;
+  margin-bottom: 15rpx;
+  width: 100%;
+  line-height: 1.4;
+  word-break: break-all;
+}
+
+.activity-desc {
+  font-size: 28rpx;
+  color: #333;
+  display: block;
+  margin-bottom: 25rpx;
+  line-height: 1.5;
+  width: 100%;
+  word-break: break-all;
+}
+
+.activity-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+  margin-bottom: 25rpx;
+  width: 100%;
+}
+
+.detail-item {
+  font-size: 26rpx;
+  color: #666;
+  width: 100%;
+  word-break: break-all;
+}
+
+.btn {
+  width: 100%;
+  height: 85rpx;
+  border-radius: 10rpx;
+  font-size: 30rpx;
+  border: none;
+  margin-bottom: 20rpx;
+  box-sizing: border-box;
+}
+
+.join-btn {
+  background: #07c160;
+  color: white;
+}
+
+.join-btn[disabled] {
+  background: #ccc;
+  color: #666;
+}
+
+.leave-btn {
+  background: #ff6b6b;
+  color: white;
+}
+
+.manage-btn {
+  background: #007bff;
+  color: white;
+}
+
+.report-btn {
+  font-size: 26rpx;
+  color: #999;
+  text-align: center;
+  display: block;
+  width: 100%;
+  padding: 15rpx 0;
+  margin-bottom: 20rpx;
+}
+
+/* 评论区 */
+.comments-section {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 10rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  display: block;
+  margin-bottom: 20rpx;
+  width: 100%;
+}
+
+.comments-scroll {
+  height: calc(100vh - 750rpx); /* 调整高度适应新的布局 */
+  max-height: 600rpx;
+  border: 1rpx solid #e0e0e0;
+  border-radius: 10rpx;
+  background: #fafafa;
+  padding: 0 20rpx;
+  box-sizing: border-box;
+}
+
+.comments-list {
+  width: 100%;
+}
+
+/* 敏感词标记 */
+.sensitive-badge {
+  background: #fff3cd;
+  color: #856404;
+  font-size: 20rpx;
+  padding: 4rpx 8rpx;
+  border-radius: 4rpx;
+  margin-left: 10rpx;
+}
+
+.sensitive-badge-small {
+  background: #fff3cd;
+  color: #856404;
+  font-size: 18rpx;
+  padding: 2rpx 6rpx;
+  border-radius: 3rpx;
+  margin-left: 8rpx;
+}
+
+/* 评论项样式 */
+.comment-item {
+  border-bottom: 1rpx solid #f0f0f0;
+  padding: 20rpx 0;
+}
+
+.comment-main {
+  margin-bottom: 15rpx;
+}
+
+.comment-user {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10rpx;
+}
+
+.comment-avatar {
+  width: 50rpx;
+  height: 50rpx;
+  border-radius: 50%;
+  margin-right: 10rpx;
+}
+
+.comment-username {
+  font-size: 26rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+.comment-text {
+  font-size: 26rpx;
+  color: #333;
+  line-height: 1.5;
+  margin-bottom: 10rpx;
+  word-break: break-all;
+}
+
+.comment-actions {
+  display: flex;
+  align-items: center;
+  margin-top: 15rpx;
+  font-size: 24rpx;
+  color: #999;
+}
+
+.comment-time {
+  margin-right: 20rpx;
+}
+
+.reply-btn, .view-replies {
+  color: #007bff;
+  margin-right: 20rpx;
+}
+
+/* 回复预览样式 */
+.replies-preview {
+  background: #f8f9fa;
+  border-radius: 10rpx;
+  padding: 15rpx;
+  margin-top: 10rpx;
+}
+
+.reply-preview-item {
+  margin-bottom: 10rpx;
+  padding-bottom: 10rpx;
+  border-bottom: 1rpx solid #e9ecef;
+}
+
+.reply-preview-item:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.reply-user {
+  display: flex;
+  align-items: center;
+  margin-bottom: 5rpx;
+}
+
+.reply-username {
+  font-size: 24rpx;
+  color: #666;
+  font-weight: 500;
+}
+
+.reply-to {
+  font-size: 22rpx;
+  color: #999;
+  margin-left: 10rpx;
+}
+
+.reply-text {
+  font-size: 26rpx;
+  color: #333;
+  line-height: 1.4;
+}
+
+.view-more-replies {
+  color: #007bff;
+  font-size: 24rpx;
+  text-align: center;
+  display: block;
+  margin-top: 10rpx;
+}
+
+/* 回复详情模态框 */
+.reply-detail-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: white;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #e0e0e0;
+  background: white;
+}
+
+.modal-title {
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+.close-btn {
+  color: #007bff;
+  font-size: 28rpx;
+}
+
+.reply-detail-scroll {
+  flex: 1;
+  padding: 30rpx;
+}
+
+.main-comment {
+  background: #f8f9fa;
+  border-radius: 10rpx;
+  padding: 20rpx;
+  margin-bottom: 30rpx;
+}
+
+.reply-item {
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.reply-avatar {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  margin-right: 10rpx;
+}
+
+.reply-user-info {
+  display: flex;
+  align-items: center;
+}
+
+.reply-actions {
+  display: flex;
+  align-items: center;
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: #999;
+}
+
+/* 固定底部的输入区域 */
+.input-fixed-area {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  border-top: 1rpx solid #e0e0e0;
+  z-index: 999;
+}
+
+/* 回复信息提示 - 放在输入框上方 */
+.reply-info-tip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #e3f2fd;
+  padding: 12rpx 20rpx;
+  font-size: 24rpx;
+  color: #1976d2;
+  border-bottom: 1rpx solid #bbdefb;
+}
+
+.reply-info-text {
+  flex: 1;
+}
+
+.cancel-reply {
+  color: #666;
+  font-size: 22rpx;
+  padding: 8rpx 16rpx;
+  background: white;
+  border-radius: 15rpx;
+}
+
+/* 评论输入框 */
+.input-section {
+  display: flex;
+  align-items: center;
+  gap: 15rpx;
+  padding: 20rpx 30rpx;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 90rpx;
+}
+
+.input {
+  flex: 1;
+  background: #f8f9fa;
+  border-radius: 25rpx;
+  padding: 18rpx 24rpx;
+  font-size: 28rpx;
+  border: 1rpx solid #e0e0e0;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 70rpx;
+  line-height: 1.4;
+  word-break: break-all;
+}
+
+/* 发送按钮变窄 */
+.send-btn {
+  background: #07c160;
+  color: white;
+  border-radius: 25rpx;
+  padding: 0 25rpx; /* 减少左右padding让按钮变窄 */
+  height: 70rpx;
+  line-height: 70rpx;
+  font-size: 26rpx; /* 字体稍微小一点 */
+  border: none;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  min-width: 100rpx; /* 最小宽度变小 */
+  white-space: nowrap;
+}
+
+.send-btn:disabled {
+  background: #ccc;
+  color: #666;
+}
+
+.no-comments {
+  text-align: center;
+  padding: 60rpx 0;
+  color: #999;
+  font-size: 28rpx;
+  width: 100%;
+}
+/* 在现有的 index.wxss 中添加以下样式 */
+
+/* 回复详情模态框 - 支持滚动 */
+.reply-detail-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: white;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #e0e0e0;
+  background: white;
+  flex-shrink: 0;
+}
+
+.modal-title {
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+.close-btn {
+  color: #007bff;
+  font-size: 28rpx;
+}
+
+/* 可滚动的回复列表 */
+.reply-detail-scroll {
+  flex: 1;
+  padding: 30rpx;
+  height: 0; /* 重要：让scroll-view可以滚动 */
+}
+
+.main-comment {
+  background: #f8f9fa;
+  border-radius: 10rpx;
+  padding: 20rpx;
+  margin-bottom: 30rpx;
+}
+
+.main-comment .comment-actions {
+  margin-top: 15rpx;
+  display: flex;
+  align-items: center;
+  font-size: 24rpx;
+  color: #999;
+}
+
+.reply-item {
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.reply-avatar {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  margin-right: 10rpx;
+}
+
+.reply-user-info {
+  display: flex;
+  align-items: center;
+}
+
+.reply-actions {
+  display: flex;
+  align-items: center;
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: #999;
+}
+
+/* 回复详情里的输入框 */
+.detail-input-section {
+  border-top: 1rpx solid #e0e0e0;
+  background: white;
+  flex-shrink: 0;
+}
+
+.detail-input-section .reply-info-tip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #e3f2fd;
+  padding: 12rpx 20rpx;
+  font-size: 24rpx;
+  color: #1976d2;
+  border-bottom: 1rpx solid #bbdefb;
+}
+
+.detail-input-section .input-section {
+  display: flex;
+  align-items: center;
+  gap: 15rpx;
+  padding: 20rpx 30rpx;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 90rpx;
+}

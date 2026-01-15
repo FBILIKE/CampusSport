@@ -1,0 +1,492 @@
+/* pages/sportRecord/list/list.wxss */
+/* pages/sportRecord/list/list.wxss */
+.list-page {
+  min-height: 100vh;
+  background: #f8f9fa;
+  /* 移除 padding-bottom: 40rpx; */
+}
+
+.scroll-container {
+  height: calc(100vh - 40rpx); /* 关键修改：减去底部间距 */
+  padding: 20rpx;
+  box-sizing: border-box;
+}
+
+/* 确保悬浮按钮不被遮挡 */
+.floating-btn {
+  position: fixed;
+  right: 40rpx;
+  bottom: 160rpx; /* 调整位置，避免被系统底部栏遮挡 */
+  width: 100rpx;
+  height: 100rpx;
+  background: #007bff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 32rpx rgba(0, 122, 255, 0.3);
+  transition: all 0.3s ease;
+  z-index: 1000;
+}
+
+/* 用户信息卡片 */
+.user-card {
+  background: white;
+  border-radius: 24rpx;
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.06);
+}
+
+.user-avatar-section {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 0;
+}
+
+.user-avatar {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  margin-right: 24rpx;
+  border: 4rpx solid #f0f0f0;
+  flex-shrink: 0;
+}
+
+.user-basic-info {
+  flex: 1;
+}
+
+.name-section {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+  flex-wrap: wrap;
+}
+
+.user-nickname {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  line-height: 1.2;
+}
+
+/* 信息标签网格布局 */
+.info-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  flex-wrap: wrap;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 12rpx 20rpx;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+  flex-shrink: 0;
+}
+
+.info-item.total {
+  background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+  color: #1976d2;
+  font-weight: 600;
+}
+
+.info-item.duration {
+  background: linear-gradient(135deg, #f3e5f5, #e1bee7);
+  color: #7b1fa2;
+  font-weight: 600;
+}
+
+.info-item.types {
+  background: linear-gradient(135deg, #e8f5e8, #c8e6c9);
+  color: #388e3c;
+  font-weight: 600;
+}
+
+.info-icon {
+  font-size: 24rpx;
+  opacity: 0.8;
+}
+
+.info-text {
+  font-size: 24rpx;
+  font-weight: 500;
+}
+
+/* 筛选区域 */
+.filter-section {
+  background: white;
+  border-radius: 24rpx;
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.06);
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.section-count {
+  font-size: 26rpx;
+  color: #8e8e93;
+}
+
+.filter-tabs {
+  display: flex;
+  gap: 16rpx;
+}
+
+.filter-tab {
+  flex: 1;
+  text-align: center;
+  padding: 20rpx 0;
+  background: #f8f9fa;
+  border-radius: 12rpx;
+  font-size: 26rpx;
+  color: #666;
+  transition: all 0.3s ease;
+}
+
+.filter-tab.active {
+  background: #007bff;
+  color: white;
+  font-weight: 500;
+}
+
+/* 搜索区域 */
+.search-section {
+  background: white;
+  border-radius: 24rpx;
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.06);
+}
+
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-input {
+  background: #f8f9fa;
+  border: 2rpx solid #e8e8e8;
+  border-radius: 25rpx;
+  padding: 20rpx 80rpx 20rpx 30rpx; /* 调整内边距 */
+  font-size: 28rpx; /* 调整字体大小 */
+  color: #1a1a1a;
+  width: 100%;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+  height: 80rpx; /* 固定高度 */
+  line-height: 40rpx; /* 确保文字垂直居中 */
+}
+
+.search-input::placeholder {
+  color: #999;
+  font-size: 28rpx;
+}
+
+.search-input:focus {
+  border-color: #007bff;
+  background: white;
+}
+
+.search-icon {
+  position: absolute;
+  right: 50rpx; /* 调整位置 */
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 30rpx;
+  color: #999;
+  padding: 8rpx;
+  z-index: 2;
+}
+
+.clear-icon {
+  position: absolute;
+  right: 20rpx; /* 调整位置 */
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 28rpx;
+  color: #999;
+  padding: 8rpx;
+  background: rgba(0,0,0,0.05);
+  border-radius: 50%;
+  z-index: 2;
+  width: 40rpx;
+  height: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 记录列表 */
+.records-section {
+  background: white;
+  border-radius: 24rpx;
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.06);
+}
+
+.records-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.date-group {
+  background: #f8f9fa;
+  border-radius: 16rpx;
+  overflow: hidden;
+}
+
+.date-header {
+  padding: 24rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(0, 123, 255, 0.05);
+  border-bottom: 1rpx solid #e9ecef;
+}
+
+.date-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.date-count {
+  font-size: 24rpx;
+  color: #007bff;
+  font-weight: 600;
+  background: rgba(0, 123, 255, 0.1);
+  padding: 6rpx 12rpx;
+  border-radius: 12rpx;
+}
+
+.records {
+  padding: 0;
+}
+
+.record-item {
+  padding: 30rpx 24rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1rpx solid #f0f0f0;
+  transition: all 0.3s ease;
+}
+
+.record-item:active {
+  background: rgba(0, 123, 255, 0.05);
+}
+
+.record-item:last-child {
+  border-bottom: none;
+}
+
+.record-left {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.sport-badge {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 20rpx;
+  background: linear-gradient(135deg, #007bff, #5ac8fa);
+}
+
+.sport-icon {
+  font-size: 36rpx;
+}
+
+.record-info {
+  flex: 1;
+}
+
+.sport-name {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.record-duration {
+  display: block;
+  font-size: 26rpx;
+  color: #007bff;
+  font-weight: 500;
+  margin-bottom: 4rpx;
+}
+
+.record-calories {
+  display: block;
+  font-size: 24rpx;
+  color: #ff6b6b;
+  font-weight: 500;
+  margin-bottom: 4rpx;
+}
+
+.record-notes {
+  display: block;
+  font-size: 24rpx;
+  color: #666;
+  font-style: italic;
+  background: rgba(0, 0, 0, 0.05);
+  padding: 8rpx 12rpx;
+  border-radius: 8rpx;
+  margin-top: 8rpx;
+}
+
+.record-right {
+  text-align: right;
+}
+
+.record-time {
+  display: block;
+  font-size: 24rpx;
+  color: #999;
+  font-weight: 500;
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 120rpx 40rpx;
+  background: #f8f9fa;
+  border-radius: 24rpx;
+  margin: 40rpx 0;
+}
+
+.empty-icon {
+  font-size: 120rpx;
+  display: block;
+  margin-bottom: 32rpx;
+  opacity: 0.5;
+}
+
+.empty-text {
+  font-size: 32rpx;
+  color: #666;
+  display: block;
+  margin-bottom: 16rpx;
+  font-weight: 500;
+}
+
+.empty-tip {
+  font-size: 26rpx;
+  color: #999;
+  display: block;
+  margin-bottom: 48rpx;
+  line-height: 1.4;
+}
+
+.empty-actions {
+  display: flex;
+  gap: 20rpx;
+  justify-content: center;
+}
+
+.empty-btn {
+  border-radius: 20rpx;
+  padding: 20rpx 40rpx;
+  font-size: 28rpx;
+  min-width: 200rpx;
+}
+
+.empty-btn.primary {
+  background: #007bff;
+  color: white;
+  border: none;
+}
+
+/* 加载更多 */
+.load-more, .no-more {
+  padding: 40rpx;
+  text-align: center;
+  background: #f8f9fa;
+  border-radius: 20rpx;
+}
+
+.load-text, .no-more-text {
+  font-size: 28rpx;
+  color: #999;
+  font-weight: 500;
+}
+
+.floating-btn:active {
+  background: #0056cc;
+  transform: scale(0.95);
+}
+
+.floating-icon {
+  font-size: 36rpx;
+  color: white;
+  font-weight: 300;
+}
+
+/* 加载状态 */
+.loading-state {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255,255,255,0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.loading-content {
+  text-align: center;
+}
+
+.loading-spinner {
+  width: 60rpx;
+  height: 60rpx;
+  border: 4rpx solid #f1f3f4;
+  border-top: 4rpx solid #007bff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 20rpx;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #666;
+}

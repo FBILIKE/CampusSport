@@ -1,0 +1,76 @@
+<view class="chat-list-page">
+  <!-- 顶部栏 -->
+  <view class="header">
+    <text class="title">消息</text>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-container" wx:if="{{isLoading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 聊天列表 -->
+  <scroll-view class="chat-list" scroll-y wx:else>
+    <view 
+      class="chat-item" 
+      wx:for="{{chatList}}" 
+      wx:key="friend_id"
+      bindtap="onEnterChat"
+      data-id="{{item.friend_id}}"
+      data-user="{{item.friend_info}}"
+    >
+      <!-- 头像区域 -->
+      <view class="avatar-container">
+        <image 
+  class="chat-avatar" 
+  src="{{item.friend_info.avatar}}" 
+  mode="aspectFill"
+  lazy-load="true"
+  binderror="onAvatarError"
+  data-index="{{index}}"
+/>
+        <view class="online-dot" wx:if="{{item.is_online}}"></view>
+        <!-- 未读消息红标 -->
+        <view class="unread-badge" wx:if="{{item.unread_count > 0}}">
+          <text class="unread-count">{{item.unread_count > 99 ? '99+' : item.unread_count}}</text>
+        </view>
+      </view>
+      
+      <!-- 消息内容区域 -->
+      <view class="chat-content">
+        <view class="chat-header">
+          <text class="friend-name">{{item.friend_info.nickname || '未知用户'}}</text>
+          <text class="last-time">{{formatTime(item.last_message_time)}}</text>
+        </view>
+        <view class="message-preview">
+          <text class="last-message">{{item.last_message_content || '暂无消息'}}</text>
+        </view>
+        <view class="chat-footer">
+          <text class="friend-department" wx:if="{{item.friend_info.department}}">
+            {{item.friend_info.department}}
+          </text>
+        </view>
+      </view>
+      
+      <!-- 删除按钮 -->
+      <view class="chat-actions">
+        <view 
+          class="delete-btn" 
+          catchtap="onDeleteChat" 
+          data-id="{{item.friend_id}}" 
+          data-name="{{item.friend_info.nickname}}"
+        >
+          <text class="delete-text">删除</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{chatList.length === 0}}">
+      <view class="empty-icon">💬</view>
+      <text class="empty-text">暂无聊天记录</text>
+      <text class="empty-tip">开始一段新的对话吧</text>
+    </view>
+  </scroll-view>
+</view>

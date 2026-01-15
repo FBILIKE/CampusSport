@@ -1,0 +1,65 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/register/register",
+    "pages/index/index",
+    "pages/user/user",
+    "pages/user/edit",
+    "pages/user/friends",
+    "pages/activityCreate/index",
+    "pages/activityDetail/index",
+    "pages/activityStatus/index",
+    "pages/chat/chat",
+    "pages/chat/list",
+    "pages/sportRecord/create",
+    "pages/sportRecord/list",
+    "pages/sportRecord/detail",
+    "pages/ranking/index",
+    "pages/createreport/index",
+    "pages/report/index",
+    "pages/reportlist/index",
+    "pages/activityEdit/index",
+    "pages/userProfile/index",
+    "pages/reportDetail/index",
+    "pages/activityList/index",
+    "pages/friends/index",
+    "pages/search/search",
+    "pages/announcement/index",
+    "pages/notifications/index"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#667eea",
+    "navigationBarTitleText": "校园运动",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f5f5f5",
+    "enablePullDownRefresh": true
+  },
+  "tabBar": {
+    "color": "#999",
+    "selectedColor": "#667eea",
+    "backgroundColor": "#fff",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "images/home.png",
+        "selectedIconPath": "images/home-active.png"
+      },
+      {
+        "pagePath": "pages/chat/list",
+        "text": "消息",
+        "iconPath": "images/chat.png",
+        "selectedIconPath": "images/chat-active.png"
+      },
+      {
+        "pagePath": "pages/user/user",
+        "text": "我的",
+        "iconPath": "images/user.png",
+        "selectedIconPath": "images/user-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

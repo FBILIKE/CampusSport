@@ -1,0 +1,89 @@
+<view class="container">
+  <!-- 加载状态 -->
+  <view wx:if="{{isLoading}}" class="loading-container">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 主要内容 -->
+  <view wx:else class="main-content">
+    <!-- 顶部用户信息 -->
+    <view class="user-header">
+      <image class="user-avatar" 
+       src="{{userInfo.avatar || '/images/default-avatar.png'}}" 
+       mode="aspectFill"
+       binderror="onAvatarError" />
+      <text class="user-nickname">{{userInfo.nickname || '未知用户'}}</text>
+      <text class="user-department">{{userInfo.department || '未知学院'}}</text>
+    </view>
+
+    <!-- 数据统计 -->
+    <view class="stats-section">
+      <view class="stat-item">
+        <text class="stat-number">{{stats.totalDuration || 0}}</text>
+        <text class="stat-label">运动分钟</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-number">{{friendsCount}}</text>
+        <text class="stat-label">好友</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-number">{{stats.totalActivities || 0}}</text>
+        <text class="stat-label">参与活动</text>
+      </view>
+    </view>
+
+    <!-- 分隔线 -->
+    <view class="divider"></view>
+
+    <!-- 运动信息 -->
+    <view class="info-section">
+      <text class="section-title">运动信息</text>
+      
+      <view class="info-item">
+        <text class="info-label">擅长运动</text>
+        <text class="info-value">{{userInfo.skilled_sport || '未设置'}}</text>
+      </view>
+      
+      <view class="info-item">
+        <text class="info-label">水平等级</text>
+        <text class="info-value level-badge">{{displayLevel}}</text>
+      </view>
+      
+      <view class="info-item">
+        <text class="info-label">所属学院</text>
+        <text class="info-value">{{userInfo.department || '未设置'}}</text>
+      </view>
+    </view>
+
+    <!-- 操作按钮 -->
+    <view class="action-section">
+      <button wx:if="{{!isCurrentUser && friendshipStatus === 'none'}}" 
+              class="action-btn friend-btn"
+              bindtap="onFriendAction">
+        <text class="btn-text">添加好友</text>
+      </button>
+      
+      <button wx:if="{{!isCurrentUser && friendshipStatus === 'pending'}}" 
+              class="action-btn pending-btn"
+              disabled>
+        <text class="btn-text">请求中</text>
+      </button>
+      
+      <button wx:if="{{!isCurrentUser && friendshipStatus === 'accepted'}}" 
+              class="action-btn added-btn"
+              disabled>
+        <text class="btn-text">已添加</text>
+      </button>
+      
+      <button wx:if="{{isCurrentUser}}" class="action-btn edit-btn" bindtap="onEditProfile">
+        <text class="btn-text">编辑资料</text>
+      </button>
+    </view>
+
+    <!-- 底部文案 -->
+    <view class="footer">
+      <text class="footer-text">运动让生活更精彩</text>
+    </view>
+  </view>
+</view>

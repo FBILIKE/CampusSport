@@ -1,0 +1,159 @@
+/* pages/activityEdit/index.wxss */
+.container {
+  padding: 30rpx;
+  background-color: #f5f5f5;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+/* 添加滚动容器 */
+.scroll-container {
+  height: 100vh;
+  box-sizing: border-box;
+}
+
+.form-section {
+  background: white;
+  border-radius: 16rpx;
+  padding: 40rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
+  min-height: calc(100vh - 60rpx); /* 确保表单区域有足够高度 */
+  box-sizing: border-box;
+}
+
+.form-item {
+  margin-bottom: 40rpx;
+  position: relative;
+}
+
+.label {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+/* 修改输入框样式 - 解决文字显示不全问题 */
+.input, .textarea {
+  width: 100%;
+  padding: 28rpx 32rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 12rpx;
+  font-size: 32rpx;
+  background: #fafafa;
+  box-sizing: border-box;
+  min-height: 88rpx;
+  line-height: 1.4;
+}
+
+.input:focus, .textarea:focus {
+  border-color: #007AFF;
+  background: white;
+  outline: none;
+}
+
+.textarea {
+  height: 240rpx;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+/* 优化选择器样式 */
+.picker {
+  padding: 28rpx 32rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 12rpx;
+  font-size: 32rpx;
+  background: #fafafa;
+  color: #333;
+  min-height: 88rpx;
+  line-height: 1.4;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 添加placeholder样式 */
+.input::placeholder,
+.textarea::placeholder {
+  color: #999;
+  font-size: 30rpx;
+  white-space: nowrap;
+  overflow: visible;
+}
+
+/* 选择器placeholder样式 */
+.picker.placeholder {
+  color: #999;
+}
+
+.button-group {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 60rpx;
+  padding-bottom: 40rpx; /* 为滚动区域底部添加内边距 */
+}
+
+.cancel-btn {
+  flex: 1;
+  background: #f0f0f0;
+  color: #666;
+  border: none;
+  border-radius: 12rpx;
+  padding: 32rpx;
+  font-size: 34rpx;
+  font-weight: 600;
+  min-height: 96rpx;
+}
+
+.submit-btn {
+  flex: 1;
+  background: linear-gradient(135deg, #007AFF, #0056CC);
+  color: white;
+  border: none;
+  border-radius: 12rpx;
+  padding: 32rpx;
+  font-size: 34rpx;
+  font-weight: 600;
+  min-height: 96rpx;
+}
+
+.cancel-btn:active, .submit-btn:active {
+  opacity: 0.8;
+  transform: scale(0.98);
+}
+
+/* 添加表单验证样式 */
+.form-item.error .input,
+.form-item.error .textarea,
+.form-item.error .picker {
+  border-color: #ff3b30;
+  background: #fff5f5;
+}
+
+.error-text {
+  color: #ff3b30;
+  font-size: 24rpx;
+  margin-top: 10rpx;
+  display: none;
+}
+
+.form-item.error .error-text {
+  display: block;
+}
+
+/* 改善标签和内容的间距 */
+.form-item:last-child {
+  margin-bottom: 0;
+}
+
+/* 为必填项添加标识 */
+.label.required::after {
+  content: " *";
+  color: #ff3b30;
+}
+
+/* 改善选择器激活状态 */
+.picker:active {
+  background: #f0f0f0;
+}

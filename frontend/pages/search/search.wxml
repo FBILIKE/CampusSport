@@ -1,0 +1,68 @@
+<view class="search-page">
+  <!-- 顶部搜索栏 -->
+  <view class="search-header">
+    <view class="search-back" bindtap="onGoBack">‹</view>
+    <view class="search-input-container">
+      <input 
+        class="search-input" 
+        placeholder="输入学号搜索用户" 
+        value="{{searchKeyword}}"
+        bindinput="onSearchInput"
+        bindconfirm="onSearch"
+        bindblur="onSearch"
+        focus="{{true}}"
+        type="number"
+      />
+      <view class="search-clear" wx:if="{{searchKeyword}}" bindtap="onClearSearch">×</view>
+    </view>
+    <view class="search-btn" bindtap="onSearch">搜索</view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-container" wx:if="{{isLoading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">搜索中...</text>
+  </view>
+
+  <!-- 搜索结果 -->
+  <view class="search-results" wx:elif="{{searchResult}}">
+    <view class="result-card">
+      <image class="user-avatar" src="{{searchResult.avatar || '/images/default-avatar.png'}}" mode="aspectFill" />
+      <view class="user-info">
+        <text class="user-name">{{searchResult.nickname || '未知用户'}}</text>
+        <text class="user-id">学号：{{searchResult.student_id || '未知'}}</text>
+        <text class="user-department">{{searchResult.department || '未知学院'}}</text>
+      </view>
+      <view class="action-btn {{isFriend ? 'friend' : 'add'}}" 
+            bindtap="{{isFriend ? 'onStartChat' : 'onAddFriend'}}">
+        <text class="action-text">
+          {{isFriend ? '发消息' : getFriendshipStatusText(searchResult.id)}}
+        </text>
+      </view>
+    </view>
+
+    <!-- 已经是好友的提示 -->
+    <view class="friend-tip" wx:if="{{isFriend}}">
+      <text class="tip-text">✓ 你们已经是好友了</text>
+    </view>
+
+    <!-- 请求中的提示 -->
+    <view class="friend-tip pending" wx:if="{{friendshipStatus[searchResult.id] === 'pending'}}">
+      <text class="tip-text">⏳ 好友请求已发送，等待对方确认</text>
+    </view>
+  </view>
+
+  <!-- 搜索提示 -->
+  <view class="search-tips" wx:if="{{!searchKeyword && !searchResult}}">
+    <view class="tip-icon">🔍</view>
+    <text class="tip-title">搜索好友</text>
+    <text class="tip-desc">输入学号搜索用户并添加好友</text>
+  </view>
+
+  <!-- 空结果 -->
+  <view class="empty-state" wx:if="{{searchKeyword && !searchResult && !isLoading}}">
+    <view class="empty-icon">😕</view>
+    <text class="empty-text">未找到用户</text>
+    <text class="empty-tip">请检查学号是否正确</text>
+  </view>
+</view>

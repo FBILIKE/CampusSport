@@ -1,0 +1,86 @@
+<!-- pages/activityEdit/index.wxml -->
+<view class="container">
+  <scroll-view class="scroll-container" scroll-y>
+    <view class="form-section">
+      <view class="form-item">
+        <text class="label">运动类型</text>
+        <picker 
+          range="{{sportTypes}}" 
+          value="{{sportTypes.indexOf(formData.sport_type)}}" 
+          bindchange="onSportTypeChange"
+        >
+          <view class="picker {{!formData.sport_type ? 'placeholder' : ''}}">
+            {{formData.sport_type || '请选择运动类型'}}
+          </view>
+        </picker>
+      </view>
+
+      <view class="form-item">
+        <text class="label">活动标题</text>
+        <input 
+          class="input" 
+          placeholder="请输入活动标题" 
+          value="{{formData.title}}"
+          bindinput="onFormInput" 
+          data-field="title"
+          maxlength="100"
+        />
+      </view>
+
+      <view class="form-item">
+        <text class="label">活动时间</text>
+        <picker 
+          mode="datetime" 
+          value="{{formData.activity_time}}" 
+          bindchange="onTimeChange"
+        >
+          <view class="picker {{!formData.activity_time ? 'placeholder' : ''}}">
+            {{formData.activity_time || '请选择活动时间'}}
+          </view>
+        </picker>
+      </view>
+
+      <view class="form-item">
+        <text class="label">活动地点</text>
+        <input 
+          class="input" 
+          placeholder="请输入活动地点" 
+          value="{{formData.location}}"
+          bindinput="onFormInput" 
+          data-field="location"
+          maxlength="200"
+        />
+      </view>
+
+      <view class="form-item">
+        <text class="label">最大参与人数</text>
+        <picker 
+          range="{{['10人','20人','30人','50人','100人']}}" 
+          value="{{formData.max_participants/10-1}}" 
+          bindchange="onNumberChange"
+        >
+          <view class="picker {{!formData.max_participants ? 'placeholder' : ''}}">
+            {{formData.max_participants ? formData.max_participants + '人' : '请选择参与人数'}}
+          </view>
+        </picker>
+      </view>
+
+      <view class="form-item">
+        <text class="label">活动描述</text>
+        <textarea 
+          class="textarea" 
+          placeholder="请输入活动描述（可选）" 
+          value="{{formData.description}}"
+          bindinput="onFormInput" 
+          data-field="description"
+          maxlength="500"
+        />
+      </view>
+
+      <view class="button-group">
+        <button class="cancel-btn" bindtap="onCancel">取消</button>
+        <button class="submit-btn" bindtap="onSubmit">保存修改</button>
+      </view>
+    </view>
+  </scroll-view>
+</view>

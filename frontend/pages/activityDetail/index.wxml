@@ -1,0 +1,178 @@
+<!-- pages/activityDetail/index.wxml -->
+<view class="container">
+  <!-- 活动信息 -->
+  <view wx:if="{{activity}}" class="activity-section">
+    <view class="user-info" bindtap="onViewUserInfo" data-user-id="{{activity.creator_id}}">
+      <image class="avatar" 
+             src="{{activity.creator_info.avatar || '/images/default-avatar.png'}}" 
+             mode="aspectFill"
+             binderror="onAvatarError" />
+      <view class="user-text">
+        <text class="username">{{activity.creator_info.nickname}}</text>
+        <text class="user-level">{{activity.creator_info.displayLevel}}</text>
+      </view>
+    </view>
+
+    <text class="activity-title">{{activity.title}}</text>
+    <text class="activity-desc">{{activity.description}}</text>
+    
+    <view class="activity-details">
+      <text class="detail-item">🏃 {{activity.sport_type}} · ✅ 已通过审核</text>
+      <text class="detail-item">⏰ {{activity.activity_time}}</text>
+      <text class="detail-item">📍 {{activity.location}}</text>
+      <text class="detail-item">👥 {{activity.current_participants}}/{{activity.max_participants}}人</text>
+    </view>
+
+    <block wx:if="{{isCreator}}">
+      <button class="btn manage-btn" bindtap="onManageActivity">🛠️ 管理活动</button>
+    </block>
+    <block wx:else>
+      <button wx:if="{{!isJoined}}" 
+              class="btn join-btn" 
+              bindtap="onJoinActivity" 
+              disabled="{{activity.current_participants >= activity.max_participants}}">
+        {{activity.current_participants >= activity.max_participants ? '人数已满' : '立即报名'}}
+      </button>
+      <button wx:else class="btn leave-btn" bindtap="onLeaveActivity">退出活动</button>
+    </block>
+    
+    <text class="report-btn" bindtap="onReportCreator">举报</text>
+
+    <!-- 评论区 -->
+    <view class="comments-section">
+      <text class="section-title">💬 讨论区 ({{totalComments}})</text>
+      
+      <scroll-view class="comments-scroll" scroll-y>
+        <view class="comments-list">
+          <!-- 顶级评论 -->
+          <view wx:for="{{comments}}" wx:key="id" class="comment-item">
+            <view class="comment-main">
+              <view class="comment-user" bindtap="onViewUserInfo" data-user-id="{{item.user_id}}">
+                <image class="comment-avatar" 
+                       src="{{item.user_avatar || '/images/default-avatar.png'}}" 
+                       mode="aspectFill"
+                       binderror="onCommentAvatarError" 
+                       data-comment-id="{{item.id}}" />
+                <text class="comment-username">{{item.user_nickname}}</text>
+                <!-- 敏感词标记 -->
+                <text wx:if="{{item.has_sensitive_words}}" class="sensitive-badge">⚠️ 已过滤</text>
+              </view>
+              <text class="comment-text">{{item.content}}</text>
+              <view class="comment-actions">
+                <text class="comment-time">{{formatCommentTime(item.created_at)}}</text>
+                <text class="reply-btn" bindtap="onReplyComment" data-comment="{{item}}">回复</text>
+                <text wx:if="{{item.reply_count > 0}}" class="view-replies" 
+                      bindtap="onViewReplies" data-comment="{{item}}">
+                  查看{{item.reply_count}}条回复
+                </text>
+              </view>
+            </view>
+            
+            <!-- 回复预览 -->
+            <view wx:if="{{item.preview_replies && item.preview_replies.length > 0}}" class="replies-preview">
+              <view wx:for="{{item.preview_replies}}" wx:key="id" class="reply-preview-item">
+                <view class="reply-user">
+                  <text class="reply-username">{{item.user_nickname}}</text>
+                  <text wx:if="{{item.reply_to_nickname}}" class="reply-to">回复 @{{item.reply_to_nickname}}</text>
+                  <!-- 回复的敏感词标记 -->
+                  <text wx:if="{{item.has_sensitive_words}}" class="sensitive-badge-small">⚠️</text>
+                </view>
+                <text class="reply-text">{{item.content}}</text>
+              </view>
+              <text wx:if="{{item.reply_count > 2}}" class="view-more-replies" 
+                    bindtap="onViewReplies" data-comment="{{item}}">
+                查看全部{{item.reply_count}}条回复
+              </text>
+            </view>
+          </view>
+          
+          <!-- 回复详情模态框 -->
+          <view wx:if="{{showReplyDetail}}" class="reply-detail-modal">
+            <view class="modal-header">
+              <text class="modal-title">回复详情</text>
+              <text class="close-btn" bindtap="onCloseReplyDetail">关闭</text>
+            </view>
+            <!-- 可滚动的回复列表 -->
+            <scroll-view class="reply-detail-scroll" scroll-y>
+              <!-- 主评论 -->
+              <view class="main-comment">
+                <view class="comment-user">
+                  <image class="comment-avatar" 
+                         src="{{currentComment.user_avatar || '/images/default-avatar.png'}}" 
+                         mode="aspectFill"
+                         binderror="onCommentAvatarError" 
+                         data-comment-id="{{currentComment.id}}" />
+                  <text class="comment-username">{{currentComment.user_nickname}}</text>
+                  <text wx:if="{{currentComment.has_sensitive_words}}" class="sensitive-badge">⚠️ 已过滤</text>
+                </view>
+                <text class="comment-text">{{currentComment.content}}</text>
+                <view class="comment-actions">
+                  <text class="comment-time">{{formatCommentTime(currentComment.created_at)}}</text>
+                  <text class="reply-btn" bindtap="onReplyToMainComment" data-comment="{{currentComment}}">回复</text>
+                </view>
+              </view>
+              
+              <!-- 所有回复 -->
+              <view wx:for="{{currentReplies}}" wx:key="id" class="reply-item">
+                <view class="reply-user">
+                  <image class="reply-avatar" 
+                         src="{{item.user_avatar || '/images/default-avatar.png'}}" 
+                         mode="aspectFill"
+                         binderror="onReplyAvatarError" 
+                         data-reply-id="{{item.id}}" />
+                  <view class="reply-user-info">
+                    <text class="reply-username">{{item.user_nickname}}</text>
+                    <text wx:if="{{item.reply_to_nickname}}" class="reply-to">回复 @{{item.reply_to_nickname}}</text>
+                    <text wx:if="{{item.has_sensitive_words}}" class="sensitive-badge-small">⚠️</text>
+                  </view>
+                </view>
+                <text class="reply-text">{{item.content}}</text>
+                <view class="reply-actions">
+                  <text class="reply-time">{{formatCommentTime(item.created_at)}}</text>
+                  <text class="reply-btn" bindtap="onReplyInDetail" data-reply="{{item}}">回复</text>
+                </view>
+              </view>
+            </scroll-view>
+            
+            <!-- 回复详情里的输入框 -->
+            <view class="detail-input-section">
+              <view wx:if="{{replyingTo}}" class="reply-info-tip">
+                <text class="reply-info-text">回复 @{{replyingTo.user_nickname}}</text>
+                <text class="cancel-reply" bindtap="onCancelReply">取消</text>
+              </view>
+              <view class="input-section">
+                <input class="input" 
+                       placeholder="{{replyingTo ? '回复 ' + replyingTo.user_nickname : '💬 说点什么...'}}" 
+                       value="{{newComment}}"
+                       bindinput="onCommentInput" />
+                <button class="send-btn" bindtap="onSubmitComment">发送</button>
+              </view>
+            </view>
+          </view>
+        </view>
+        
+        <view wx:if="{{comments.length === 0}}" class="no-comments">
+          <text>💬 暂无评论，快来发表第一条评论吧</text>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 主页面输入框 -->
+  <view class="input-fixed-area">
+    <!-- 回复信息提示 - 放在输入框上方 -->
+    <view wx:if="{{replyingTo && !showReplyDetail}}" class="reply-info-tip">
+      <text class="reply-info-text">回复 @{{replyingTo.user_nickname}}</text>
+      <text class="cancel-reply" bindtap="onCancelReply">取消</text>
+    </view>
+    
+    <!-- 输入框区域 -->
+    <view class="input-section">
+      <input class="input" 
+             placeholder="{{replyingTo ? '回复 ' + replyingTo.user_nickname : '💬 说点什么...'}}" 
+             value="{{newComment}}"
+             bindinput="onCommentInput" />
+      <button class="send-btn" bindtap="onSubmitComment">发送</button>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,875 @@
+<!-- templates/admin/comments.html -->
+{% extends "layout.html" %}
+{% block title %}系统管理{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="fas fa-comments text-primary me-2"></i>活动评论管理
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="input-group">
+            <input type="text" class="form-control" id="searchInput" placeholder="搜索评论内容、用户或活动...">
+            <button class="btn btn-outline-secondary" type="button" onclick="searchComments()">
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 统计卡片 -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 id="totalComments">0</h4>
+                        <p>总评论数</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-comments fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 id="sensitiveComments">0</h4>
+                        <p>敏感评论</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-exclamation-triangle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-danger">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 id="editedComments">0</h4>
+                        <p>已修改评论</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-edit fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 id="todayComments">0</h4>
+                        <p>今日评论</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-calendar-day fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 筛选条件 -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">活动筛选</label>
+                <input type="text" class="form-control" id="activityFilter" placeholder="活动ID">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">敏感词筛选</label>
+                <select class="form-select" id="sensitiveFilter" onchange="filterComments()">
+                    <option value="">全部</option>
+                    <option value="true">包含敏感词</option>
+                    <option value="false">无敏感词</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">评论类型</label>
+                <select class="form-select" id="commentTypeFilter" onchange="filterComments()">
+                    <option value="">全部评论</option>
+                    <option value="parent">顶级评论</option>
+                    <option value="reply">回复评论</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">排序方式</label>
+                <select class="form-select" id="sortFilter" onchange="filterComments()">
+                    <option value="newest">最新发布</option>
+                    <option value="oldest">最早发布</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 评论列表 -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-list me-2"></i>评论列表
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>评论者</th>
+                        <th>回复对象</th>
+                        <th>活动</th>
+                        <th>评论内容</th>
+                        <th>回复关系</th>
+                        <th>状态</th>
+                        <th>发布时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="commentsTable">
+                    <!-- 评论列表将通过JavaScript动态加载 -->
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- 分页 -->
+        <nav>
+            <ul class="pagination justify-content-center" id="pagination">
+            </ul>
+        </nav>
+    </div>
+</div>
+
+<!-- 编辑评论模态框 -->
+<div class="modal fade" id="editCommentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">编辑评论</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editCommentForm">
+                    <input type="hidden" id="editCommentId">
+                    <div class="mb-3">
+                        <label class="form-label">评论内容</label>
+                        <textarea class="form-control" id="editCommentContent" rows="4" required></textarea>
+                    </div>
+                    <div id="originalContentSection" class="mb-3" style="display: none;">
+                        <label class="form-label text-muted">原始内容</label>
+                        <div class="original-content p-2 bg-light rounded" id="originalContent"></div>
+                    </div>
+                    <div class="alert alert-info">
+                        <small><i class="fas fa-info-circle me-1"></i>修改后的内容会自动进行敏感词检测</small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" onclick="saveCommentChanges()">保存修改</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 查看回复详情模态框 -->
+<div class="modal fade" id="replyDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">回复详情</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="replyDetailContent">
+                    <!-- 回复详情内容将通过JavaScript动态加载 -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 评论关系图模态框 -->
+<div class="modal fade" id="commentRelationModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">评论关系图</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="relationGraph">
+                    <!-- 评论关系图将通过JavaScript动态加载 -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let currentPage = 1;
+    const perPage = 20;
+    let currentFilters = {};
+
+    // 加载评论列表
+    function loadComments(page = 1, filters = {}) {
+        currentPage = page;
+        currentFilters = filters;
+        
+        const params = new URLSearchParams({
+            page: page,
+            per_page: perPage,
+            ...filters
+        });
+        
+        const url = `/admin/api/activity-comments?${params}`;
+        
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    renderComments(data.data);
+                    renderPagination(data.pagination);
+                    updateStatistics(data.data.statistics);
+                } else {
+                    showAlert('加载评论失败: ' + data.error, 'danger');
+                }
+            })
+            .catch(error => {
+                showAlert('网络错误: ' + error.message, 'danger');
+            });
+    }
+
+    // 更新统计信息
+    function updateStatistics(stats) {
+        document.getElementById('totalComments').textContent = stats.total || 0;
+        document.getElementById('sensitiveComments').textContent = stats.sensitive || 0;
+        document.getElementById('editedComments').textContent = stats.edited || 0;
+        document.getElementById('todayComments').textContent = stats.today || 0;
+    }
+
+    // 渲染评论列表
+// 渲染评论列表 - 修复版本
+function renderComments(data) {
+    const tbody = document.getElementById('commentsTable');
+    
+    if (!data.comments || data.comments.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="9" class="text-center text-muted py-4">
+                    <i class="fas fa-comments fa-2x mb-2"></i>
+                    <br>暂无评论数据
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    tbody.innerHTML = data.comments.map(comment => {
+        // 关键修复：统一使用后端返回的 has_sensitive_words 字段
+        const isSensitiveComment = comment.has_sensitive_words;
+        const hasOriginal = comment.original_content && comment.original_content !== comment.content;
+        const isEdited = comment.is_edited;
+        const isReply = comment.parent_id;
+        const replyCount = comment.reply_count || 0;
+        
+        let statusBadges = '';
+        if (isSensitiveComment) {
+            if (hasOriginal) {
+                // 被替换的敏感评论
+                statusBadges += '<span class="badge bg-danger me-1"><i class="fas fa-shield-alt me-1"></i>已替换敏感词</span>';
+            } else {
+                // 包含敏感词但未被替换
+                statusBadges += '<span class="badge bg-warning me-1"><i class="fas fa-exclamation-triangle me-1"></i>敏感词</span>';
+            }
+        }
+        if (isEdited) {
+            statusBadges += '<span class="badge bg-info me-1"><i class="fas fa-edit me-1"></i>已修改</span>';
+        }
+        if (isReply) {
+            statusBadges += '<span class="badge bg-success me-1"><i class="fas fa-reply me-1"></i>回复</span>';
+        }
+        if (replyCount > 0) {
+            statusBadges += `<span class="badge bg-primary"><i class="fas fa-comments me-1"></i>${replyCount}回复</span>`;
+        }
+        
+        // 评论者信息
+        const commenterInfo = `
+            <div class="d-flex align-items-center">
+                <div class="rounded-circle bg-primary me-2 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;">
+                    <i class="fas fa-user text-white"></i>
+                </div>
+                <div>
+                    <div class="fw-bold">${comment.user_nickname || '未知用户'}</div>
+                    <small class="text-muted">ID: ${comment.user_id}</small>
+                </div>
+            </div>
+        `;
+        
+        // 回复对象信息
+        let replyTargetInfo = '<small class="text-muted">-</small>';
+        if (isReply && comment.reply_to_nickname) {
+            replyTargetInfo = `
+                <div class="d-flex align-items-center">
+                    <div class="rounded-circle bg-success me-2 d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;">
+                        <i class="fas fa-at text-white"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold text-success">${comment.reply_to_nickname}</div>
+                        <small class="text-muted">评论ID: ${comment.parent_id}</small>
+                    </div>
+                </div>
+            `;
+        } else if (isReply) {
+            replyTargetInfo = `
+                <div>
+                    <small class="text-muted">评论ID: ${comment.parent_id}</small>
+                    <br>
+                    <small class="text-warning">用户可能已删除</small>
+                </div>
+            `;
+        }
+        
+        // 评论内容显示 - 简化逻辑，统一使用 isSensitiveComment
+        let contentDisplay = '';
+        if (isSensitiveComment) {
+            if (hasOriginal) {
+                // 被替换的评论，显示替换后的内容和原始内容
+                contentDisplay = `
+                    <div class="comment-content">
+                        <div class="replaced-content text-success">
+                            <i class="fas fa-shield-alt me-1 text-success"></i>
+                            ${escapeHtml(comment.content || '无内容')}
+                        </div>
+                        <div class="original-content mt-1 p-2 bg-light rounded border">
+                            <small class="text-danger">
+                                <i class="fas fa-exclamation-triangle me-1"></i>
+                                原始内容（含敏感词）:
+                            </small>
+                            <div class="mt-1">${escapeHtml(comment.original_content)}</div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // 包含敏感词但未被替换
+                contentDisplay = `
+                    <div class="comment-content">
+                        <div class="sensitive-content text-warning">
+                            <i class="fas fa-exclamation-triangle me-1 text-warning"></i>
+                            ${escapeHtml(comment.content || '无内容')}
+                        </div>
+                        <small class="text-warning d-block mt-1">
+                            <i class="fas fa-info-circle me-1"></i>
+                            包含敏感词
+                        </small>
+                    </div>
+                `;
+            }
+        } else {
+            // 正常评论
+            contentDisplay = `
+                <div class="comment-content">${escapeHtml(comment.content || '无内容')}</div>
+            `;
+        }
+        
+        // 回复关系信息
+        let replyInfo = '';
+        if (isReply) {
+            replyInfo = `
+                <div class="reply-info">
+                    <small class="text-muted">
+                        <i class="fas fa-reply me-1"></i>
+                        回复评论 #${comment.parent_id}
+                        ${comment.reply_to_nickname ? `@${comment.reply_to_nickname}` : ''}
+                    </small>
+                    ${comment.root_id ? `<br><small class="text-muted"><i class="fas fa-layer-group me-1"></i>根评论 #${comment.root_id}</small>` : ''}
+                    <br>
+                    <button class="btn btn-sm btn-outline-info mt-1" onclick="viewCommentRelation(${comment.id})">
+                        <i class="fas fa-project-diagram me-1"></i>查看关系
+                    </button>
+                </div>
+            `;
+        } else if (replyCount > 0) {
+            replyInfo = `
+                <div class="reply-info">
+                    <small class="text-primary">
+                        <i class="fas fa-comments me-1"></i>
+                        有 ${replyCount} 条回复
+                    </small>
+                    <br>
+                    <div class="btn-group btn-group-sm mt-1">
+                        <button class="btn btn-outline-primary" onclick="viewReplies(${comment.id})">
+                            <i class="fas fa-eye me-1"></i>查看回复
+                        </button>
+                        <button class="btn btn-outline-info" onclick="viewCommentRelation(${comment.id})">
+                            <i class="fas fa-project-diagram"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        } else {
+            replyInfo = '<small class="text-muted">顶级评论</small>';
+        }
+        
+        // 表格行样式 - 简化逻辑
+        let rowClass = '';
+        if (isSensitiveComment) {
+            rowClass = hasOriginal ? 'table-danger' : 'table-warning';
+        } else if (isReply) {
+            rowClass = 'table-light';
+        }
+        
+        return `
+        <tr class="${rowClass}">
+            <td>${comment.id}</td>
+            <td>${commenterInfo}</td>
+            <td>${replyTargetInfo}</td>
+            <td>
+                <div>
+                    <div class="fw-bold">${comment.activity_title || '未知活动'}</div>
+                    <small class="text-muted">活动ID: ${comment.activity_id}</small>
+                </div>
+            </td>
+            <td>
+                ${contentDisplay}
+            </td>
+            <td>${replyInfo}</td>
+            <td>${statusBadges}</td>
+            <td>${comment.created_at ? new Date(comment.created_at).toLocaleString() : '未知时间'}</td>
+            <td>
+                <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-primary" onclick="editComment(${comment.id}, '${escapeHtml(comment.content)}', '${escapeHtml(comment.original_content || '')}')">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-outline-danger" onclick="deleteComment(${comment.id})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                    ${replyCount > 0 ? `<button class="btn btn-outline-info" onclick="viewReplies(${comment.id})">
+                        <i class="fas fa-comments"></i>
+                    </button>` : ''}
+                </div>
+            </td>
+        </tr>
+        `;
+    }).join('');
+}
+
+    // 查看评论关系图
+    function viewCommentRelation(commentId) {
+        fetch(`/admin/api/activity-comments/${commentId}/relation`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showCommentRelation(commentId, data.data);
+                } else {
+                    showAlert('加载评论关系失败: ' + data.error, 'danger');
+                }
+            })
+            .catch(error => {
+                showAlert('网络错误: ' + error.message, 'danger');
+            });
+    }
+
+    // 显示评论关系图
+    function showCommentRelation(commentId, relationData) {
+        let html = `
+            <div class="relation-header mb-4 p-3 bg-light rounded">
+                <h6><i class="fas fa-project-diagram me-2"></i>评论关系图 - 评论 #${commentId}</h6>
+                <p class="mb-0">显示当前评论的回复关系和层级结构</p>
+            </div>
+        `;
+
+        if (!relationData || !relationData.relations) {
+            html += '<p class="text-muted text-center">暂无关系数据</p>';
+        } else {
+            const relations = relationData.relations;
+            
+            html += `
+                <div class="relation-tree">
+                    <div class="relation-item main-comment p-3 mb-3 bg-primary text-white rounded">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>${relations.current.user_nickname}</strong>
+                                <small class="ms-2">(评论 #${relations.current.id})</small>
+                            </div>
+                            <div>
+                                <small>${new Date(relations.current.created_at).toLocaleString()}</small>
+                            </div>
+                        </div>
+                        <p class="mb-0 mt-2">${relations.current.content}</p>
+                    </div>
+            `;
+
+            // 显示父评论（如果存在）
+            if (relations.parent) {
+                html += `
+                    <div class="relation-arrow text-center mb-2">
+                        <i class="fas fa-arrow-up fa-2x text-success"></i>
+                        <br>
+                        <small class="text-success">回复对象</small>
+                    </div>
+                    <div class="relation-item parent-comment p-3 mb-3 bg-success text-white rounded">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>${relations.parent.user_nickname}</strong>
+                                <small class="ms-2">(评论 #${relations.parent.id})</small>
+                            </div>
+                            <div>
+                                <small>${new Date(relations.parent.created_at).toLocaleString()}</small>
+                            </div>
+                        </div>
+                        <p class="mb-0 mt-2">${relations.parent.content}</p>
+                    </div>
+                `;
+            }
+
+            // 显示回复评论
+            if (relations.replies && relations.replies.length > 0) {
+                html += `
+                    <div class="relation-arrow text-center my-2">
+                        <i class="fas fa-arrow-down fa-2x text-info"></i>
+                        <br>
+                        <small class="text-info">收到的回复 (${relations.replies.length}条)</small>
+                    </div>
+                `;
+
+                relations.replies.forEach(reply => {
+                    html += `
+                        <div class="relation-item reply-comment p-3 mb-2 bg-info text-white rounded">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>${reply.user_nickname}</strong>
+                                    <small class="ms-2">(评论 #${reply.id})</small>
+                                </div>
+                                <div>
+                                    <small>${new Date(reply.created_at).toLocaleString()}</small>
+                                </div>
+                            </div>
+                            <p class="mb-0 mt-2">${reply.content}</p>
+                            <div class="mt-2">
+                                <small>
+                                    <i class="fas fa-reply me-1"></i>
+                                    回复给: ${reply.reply_to_nickname || '未知用户'}
+                                </small>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            html += '</div>';
+        }
+
+        document.getElementById('relationGraph').innerHTML = html;
+        new bootstrap.Modal(document.getElementById('commentRelationModal')).show();
+    }
+
+    // 查看回复
+    function viewReplies(commentId) {
+        fetch(`/admin/api/activity-comments/${commentId}/replies`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showReplyDetail(commentId, data.data.replies);
+                } else {
+                    showAlert('加载回复失败: ' + data.error, 'danger');
+                }
+            })
+            .catch(error => {
+                showAlert('网络错误: ' + error.message, 'danger');
+            });
+    }
+
+    // 显示回复详情
+    function showReplyDetail(commentId, replies) {
+        let html = `
+            <div class="main-comment mb-4 p-3 bg-light rounded">
+                <h6><i class="fas fa-comment me-2"></i>主评论 #${commentId}</h6>
+                <p class="mb-0">${replies.length} 条回复</p>
+            </div>
+        `;
+
+        if (replies.length === 0) {
+            html += '<p class="text-muted text-center">暂无回复</p>';
+        } else {
+            html += '<div class="replies-list">';
+            replies.forEach(reply => {
+                const hasSensitive = reply.has_sensitive_words;
+                const isEdited = reply.is_edited;
+                
+                let statusBadges = '';
+                if (hasSensitive) {
+                    statusBadges += '<span class="badge bg-warning me-1">敏感</span>';
+                }
+                if (isEdited) {
+                    statusBadges += '<span class="badge bg-info me-1">已修改</span>';
+                }
+                
+                // 回复关系信息
+                const replyRelation = reply.reply_to_nickname ? 
+                    `<small class="text-success"><i class="fas fa-reply me-1"></i>回复 @${reply.reply_to_nickname}</small>` :
+                    `<small class="text-muted"><i class="fas fa-reply me-1"></i>回复主评论</small>`;
+                
+                html += `
+                    <div class="reply-item mb-3 p-3 border rounded">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <div class="d-flex align-items-center mb-1">
+                                    <strong class="me-2">${reply.user_nickname}</strong>
+                                    <small class="text-muted">(评论者)</small>
+                                </div>
+                                <div>
+                                    ${replyRelation}
+                                </div>
+                            </div>
+                            <div>
+                                ${statusBadges}
+                                <small class="text-muted">${reply.created_at ? new Date(reply.created_at).toLocaleString() : ''}</small>
+                            </div>
+                        </div>
+                        <p class="mb-2">${reply.content}</p>
+                        ${reply.original_content ? `<small class="text-muted">原始: ${reply.original_content}</small>` : ''}
+                        <div class="mt-2">
+                            <button class="btn btn-sm btn-outline-primary me-1" onclick="editComment(${reply.id}, '${escapeHtml(reply.content)}', '${escapeHtml(reply.original_content || '')}')">
+                                <i class="fas fa-edit"></i> 编辑
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteComment(${reply.id})">
+                                <i class="fas fa-trash"></i> 删除
+                            </button>
+                            <button class="btn btn-sm btn-outline-info ms-1" onclick="viewCommentRelation(${reply.id})">
+                                <i class="fas fa-project-diagram"></i> 关系图
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+        }
+
+        document.getElementById('replyDetailContent').innerHTML = html;
+        new bootstrap.Modal(document.getElementById('replyDetailModal')).show();
+    }
+
+    // 渲染分页
+    function renderPagination(pagination) {
+        const paginationEl = document.getElementById('pagination');
+        const totalPages = pagination.pages;
+        
+        let html = '';
+        
+        // 上一页
+        if (currentPage > 1) {
+            html += `<li class="page-item"><a class="page-link" href="#" onclick="loadComments(${currentPage - 1}, currentFilters)">上一页</a></li>`;
+        }
+        
+        // 页码
+        const startPage = Math.max(1, currentPage - 2);
+        const endPage = Math.min(totalPages, currentPage + 2);
+        
+        for (let i = startPage; i <= endPage; i++) {
+            if (i === currentPage) {
+                html += `<li class="page-item active"><a class="page-link" href="#">${i}</a></li>`;
+            } else {
+                html += `<li class="page-item"><a class="page-link" href="#" onclick="loadComments(${i}, currentFilters)">${i}</a></li>`;
+            }
+        }
+        
+        // 下一页
+        if (currentPage < totalPages) {
+            html += `<li class="page-item"><a class="page-link" href="#" onclick="loadComments(${currentPage + 1}, currentFilters)">下一页</a></li>`;
+        }
+        
+        paginationEl.innerHTML = html;
+    }
+
+    // 搜索评论
+    function searchComments() {
+        const searchTerm = document.getElementById('searchInput').value;
+        const activityId = document.getElementById('activityFilter').value;
+        const hasSensitive = document.getElementById('sensitiveFilter').value;
+        const commentType = document.getElementById('commentTypeFilter').value;
+        
+        const filters = {};
+        if (searchTerm) filters.search = searchTerm;
+        if (activityId) filters.activity_id = activityId;
+        if (hasSensitive) filters.has_sensitive = hasSensitive;
+        if (commentType === 'parent') filters.parent_id = 'null';
+        if (commentType === 'reply') filters.has_parent = 'true';
+        
+        loadComments(1, filters);
+    }
+
+    // 筛选评论
+    function filterComments() {
+        searchComments();
+    }
+
+    // 编辑评论
+    function editComment(commentId, content, originalContent) {
+        document.getElementById('editCommentId').value = commentId;
+        document.getElementById('editCommentContent').value = content;
+        
+        if (originalContent) {
+            document.getElementById('originalContent').textContent = originalContent;
+            document.getElementById('originalContentSection').style.display = 'block';
+        } else {
+            document.getElementById('originalContentSection').style.display = 'none';
+        }
+        
+        new bootstrap.Modal(document.getElementById('editCommentModal')).show();
+    }
+
+    // 保存评论修改
+    function saveCommentChanges() {
+        const commentId = document.getElementById('editCommentId').value;
+        const newContent = document.getElementById('editCommentContent').value;
+        
+        if (!newContent.trim()) {
+            showAlert('评论内容不能为空', 'warning');
+            return;
+        }
+        
+        fetch(`/admin/api/activity-comments/${commentId}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                content: newContent
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showAlert('评论修改成功', 'success');
+                bootstrap.Modal.getInstance(document.getElementById('editCommentModal')).hide();
+                loadComments(currentPage, currentFilters);
+            } else {
+                showAlert('修改失败: ' + data.error, 'danger');
+            }
+        })
+        .catch(error => {
+            showAlert('网络错误: ' + error.message, 'danger');
+        });
+    }
+
+    // 删除评论
+    function deleteComment(commentId) {
+        if (confirm('确定要删除这条评论吗？此操作不可恢复。')) {
+            fetch(`/admin/api/activity-comments/${commentId}`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert('评论删除成功', 'success');
+                    loadComments(currentPage, currentFilters);
+                    
+                    // 关闭可能打开的模态框
+                    const replyModal = bootstrap.Modal.getInstance(document.getElementById('replyDetailModal'));
+                    if (replyModal) replyModal.hide();
+                    
+                    const relationModal = bootstrap.Modal.getInstance(document.getElementById('commentRelationModal'));
+                    if (relationModal) relationModal.hide();
+                } else {
+                    showAlert('删除失败: ' + data.error, 'danger');
+                }
+            })
+            .catch(error => {
+                showAlert('网络错误: ' + error.message, 'danger');
+            });
+        }
+    }
+
+    // 工具函数
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function showAlert(message, type) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+        alertDiv.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        document.querySelector('.container-fluid').insertBefore(alertDiv, document.querySelector('.container-fluid').firstChild);
+        
+        setTimeout(() => {
+            if (alertDiv.parentNode) {
+                alertDiv.parentNode.removeChild(alertDiv);
+            }
+        }, 5000);
+    }
+
+    // 页面加载时初始化
+    document.addEventListener('DOMContentLoaded', function() {
+        loadComments();
+        
+        // 回车搜索
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchComments();
+            }
+        });
+    });
+</script>
+
+<style>
+.relation-tree {
+    position: relative;
+}
+.relation-item {
+    margin-bottom: 15px;
+    position: relative;
+}
+.relation-arrow {
+    color: #6c757d;
+}
+/* 修复关系图颜色问题 */
+.main-comment {
+    background: linear-gradient(135deg, #4361ee, #3a0ca3) !important;
+    border-left: 4px solid #4361ee;
+    color: white !important;
+}
+.parent-comment {
+    background: linear-gradient(135deg, #4cc9f0, #4895ef) !important;
+    border-left: 4px solid #4cc9f0;
+    color: white !important;
+}
+.reply-comment {
+    background: linear-gradient(135deg, #7209b7, #560bad) !important;
+    border-left: 4px solid #7209b7;
+    color: white !important;
+}
+.relation-header {
+    background: #f8f9fa !important;
+    color: #333 !important;
+    border-left: 4px solid #4361ee;
+}
+</style>
+{% endblock %}

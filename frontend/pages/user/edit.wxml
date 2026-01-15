@@ -1,0 +1,224 @@
+<!-- pages/user/edit.wxml -->
+<view class="edit-page">
+  <!-- 头部 -->
+  <view class="page-header">
+    <view class="header-left">
+      <text class="back-btn" bindtap="onBack">‹</text>
+      <text class="header-title">编辑个人资料</text>
+    </view>
+    <text class="header-tip" wx:if="{{fromLogin}}">请完善个人信息</text>
+  </view>
+
+  <scroll-view class="scroll-content" scroll-y="true">
+    <!-- 头像上传 -->
+    <view class="section">
+      <view class="section-header">
+        <text class="section-title">头像设置</text>
+      </view>
+      <view class="avatar-upload-section">
+        <view class="avatar-preview">
+          <image 
+            class="avatar-image" 
+            src="{{form.avatar || '/images/default-avatar.png'}}" 
+            mode="aspectFill"
+            binderror="onAvatarError"
+          />
+          <view class="avatar-mask" bindtap="onChooseAvatar">
+            <text class="mask-text">更换头像</text>
+          </view>
+        </view>
+        <text class="avatar-tip">点击头像可更换</text>
+      </view>
+    </view>
+
+    <!-- 基本信息 -->
+    <view class="section">
+      <view class="section-header">
+        <text class="section-title">基本信息</text>
+      </view>
+      
+      <view class="form-group">
+        <view class="form-label">昵称</view>
+        <input 
+          class="form-input" 
+          placeholder="请输入昵称" 
+          value="{{form.nickname}}" 
+          bindinput="onNicknameInput"
+          maxlength="20"
+        />
+        <text class="char-count">{{form.nickname.length}}/20</text>
+      </view>
+
+      <view class="form-group">
+        <view class="form-label">院系/部门</view>
+        <input 
+          class="form-input" 
+          placeholder="请输入院系或部门" 
+          value="{{form.department}}" 
+          bindinput="onDepartmentInput"
+          maxlength="50"
+        />
+      </view>
+    </view>
+
+    <!-- 运动信息 -->
+    <view class="section">
+      <view class="section-header">
+        <text class="section-title">运动信息</text>
+      </view>
+      
+      <view class="form-group">
+        <view class="form-label">擅长运动</view>
+        <picker 
+          class="form-picker" 
+          range="{{sportTypes}}" 
+          value="{{sportTypeIndex}}" 
+          bindchange="onSportTypeChange"
+        >
+          <view class="picker-display {{currentSportType === '请选择擅长运动' ? 'placeholder' : ''}}">
+            {{currentSportType}}
+          </view>
+        </picker>
+        <text class="picker-arrow">›</text>
+      </view>
+
+      <view class="form-group">
+        <view class="form-label">水平等级</view>
+        <picker 
+          class="form-picker" 
+          range="{{levels}}" 
+          range-key="label" 
+          value="{{levelIndex}}" 
+          bindchange="onLevelChange"
+        >
+          <view class="picker-display {{currentLevel === '请选择水平等级' ? 'placeholder' : ''}}">
+            {{currentLevel}}
+          </view>
+        </picker>
+        <text class="picker-arrow">›</text>
+      </view>
+    </view>
+
+    <!-- 密码修改 -->
+    <view class="section">
+      <view class="section-header">
+        <text class="section-title">密码修改</text>
+        <text class="section-subtitle" bindtap="showChangePassword">修改密码</text>
+      </view>
+      
+      <view class="info-group">
+        <view class="info-item">
+          <text class="info-label">密码状态</text>
+          <text class="info-value">●●●●●●</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 账号信息 -->
+    <view class="section">
+      <view class="section-header">
+        <text class="section-title">账号信息</text>
+      </view>
+      
+      <view class="info-group">
+        <view class="info-item">
+          <text class="info-label">学号/工号</text>
+          <text class="info-value">{{userInfo.username}}</text>
+        </view>
+        <view class="info-item">
+          <text class="info-label">注册时间</text>
+          <text class="info-value">{{userInfo.created_at || '未知'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部操作按钮 -->
+    <view class="action-section">
+      <button 
+        class="submit-btn {{!form.nickname || !form.skilled_sport ? 'disabled' : ''}}" 
+        bindtap="onSubmit"
+        disabled="{{!form.nickname || !form.skilled_sport}}"
+      >
+        {{fromLogin ? '完成并进入首页' : '保存修改'}}
+      </button>
+      
+      <button 
+        wx:if="{{!fromLogin}}" 
+        class="cancel-btn" 
+        bindtap="onBack"
+      >
+        取消
+      </button>
+    </view>
+  </scroll-view>
+
+  <!-- 修改密码模态框 -->
+  <view wx:if="{{showPasswordModal}}" class="modal-mask" bindtap="hideChangePassword">
+    <view class="modal-content" catchtap="stopPropagation">
+      <view class="modal-header">
+        <text class="modal-title">修改密码</text>
+        <text class="modal-close" bindtap="hideChangePassword">×</text>
+      </view>
+      
+      <view class="modal-body">
+        <view class="password-form">
+          <view class="form-group">
+            <view class="form-label">当前密码</view>
+            <input 
+              class="form-input" 
+              placeholder="请输入当前密码" 
+              password="true"
+              value="{{passwordForm.oldPassword}}"
+              bindinput="onOldPasswordInput"
+            />
+          </view>
+          
+          <view class="form-group">
+            <view class="form-label">新密码</view>
+            <input 
+              class="form-input" 
+              placeholder="请输入新密码" 
+              password="true"
+              value="{{passwordForm.newPassword}}"
+              bindinput="onNewPasswordInput"
+            />
+          </view>
+          
+          <view class="form-group">
+            <view class="form-label">确认新密码</view>
+            <input 
+              class="form-input" 
+              placeholder="请再次输入新密码" 
+              password="true"
+              value="{{passwordForm.confirmPassword}}"
+              bindinput="onConfirmPasswordInput"
+            />
+          </view>
+          
+          <view class="password-tips">
+            <text class="tip-text">• 密码长度6-20位</text>
+            <text class="tip-text">• 建议包含字母和数字</text>
+          </view>
+        </view>
+      </view>
+      
+      <view class="modal-footer">
+        <button class="modal-btn cancel" bindtap="hideChangePassword">取消</button>
+        <button 
+          class="modal-btn confirm {{!passwordForm.oldPassword || !passwordForm.newPassword || !passwordForm.confirmPassword ? 'disabled' : ''}}" 
+          bindtap="onChangePasswordSubmit"
+          disabled="{{!passwordForm.oldPassword || !passwordForm.newPassword || !passwordForm.confirmPassword}}"
+        >
+          确认修改
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载提示 -->
+  <view wx:if="{{isLoading}}" class="loading-mask">
+    <view class="loading-content">
+      <text class="loading-text">保存中...</text>
+    </view>
+  </view>
+</view>

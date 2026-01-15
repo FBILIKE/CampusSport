@@ -1,0 +1,155 @@
+/* pages/register/register.wxss */
+.container {
+  padding: 40rpx;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 60rpx;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 120rpx;
+}
+
+.step-number {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  background: #e0e0e0;
+  color: #999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  margin-bottom: 10rpx;
+  transition: all 0.3s;
+}
+
+.step.active .step-number {
+  background: #667eea;
+  color: white;
+}
+
+.step-text {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.step.active .step-text {
+  color: #667eea;
+  font-weight: bold;
+}
+
+.step-line {
+  width: 100rpx;
+  height: 4rpx;
+  background: #e0e0e0;
+  margin: 0 20rpx;
+  transition: all 0.3s;
+}
+
+.step-line.active {
+  background: #667eea;
+}
+
+.form-section {
+  background: white;
+  border-radius: 20rpx;
+  padding: 60rpx 40rpx;
+  box-shadow: 0 10rpx 30rpx rgba(0, 0, 0, 0.1);
+  margin-bottom: 40rpx;
+}
+
+.section-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 40rpx;
+  text-align: center;
+}
+
+.input-group {
+  margin-bottom: 40rpx;
+}
+
+.label {
+  display: block;
+  font-size: 28rpx;
+  color: #333;
+  margin-bottom: 20rpx;
+  font-weight: bold;
+}
+
+.input {
+  border: 2rpx solid #e0e0e0;
+  border-radius: 10rpx;
+  padding: 20rpx;
+  font-size: 28rpx;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.input:focus {
+  border-color: #667eea;
+}
+
+.picker {
+  width: 100%;
+}
+
+.picker-view {
+  border: 2rpx solid #e0e0e0;
+  border-radius: 10rpx;
+  padding: 20rpx;
+  font-size: 28rpx;
+  color: #333;
+}
+
+.avatar-section {
+  margin-bottom: 40rpx;
+}
+
+.avatar-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.avatar {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  margin-bottom: 20rpx;
+  border: 2rpx dashed #e0e0e0;
+}
+
+.upload-text {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.next-btn, .complete-btn {
+  background: #667eea;
+  color: white;
+  border-radius: 10rpx;
+  margin-top: 20rpx;
+  font-size: 32rpx;
+  width: 100%;
+}
+
+.back-btn {
+  background: transparent;
+  color: white;
+  border: 2rpx solid white;
+  border-radius: 10rpx;
+  font-size: 28rpx;
+  width: 100%;
+}

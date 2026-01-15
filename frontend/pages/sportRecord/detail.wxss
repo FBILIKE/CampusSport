@@ -1,0 +1,453 @@
+/* pages/sportRecord/detail/detail.wxss */
+.detail-page {
+  min-height: 100vh;
+  background: #f8f9fa;
+  /* 移除 padding-bottom: 140rpx; */
+}
+
+.scroll-container {
+  height: calc(100vh - 140rpx); /* 减去底部操作栏高度 */
+  padding: 20rpx;
+  box-sizing: border-box;
+}
+
+
+
+/* 运动信息卡片 */
+.sport-card {
+  background: white;
+  border-radius: 24rpx;
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.06);
+}
+
+.sport-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 32rpx;
+}
+
+.sport-badge {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 30rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 24rpx;
+  box-shadow: 0 8rpx 25rpx rgba(0,0,0,0.15);
+}
+
+.sport-badge.run { background: linear-gradient(135deg, #FF6B6B, #FF8E8E); }
+.sport-badge.swim { background: linear-gradient(135deg, #4ECDC4, #6EE7E7); }
+.sport-badge.basketball { background: linear-gradient(135deg, #45B7D1, #6BCDED); }
+.sport-badge.football { background: linear-gradient(135deg, #96CEB4, #B8E6B8); }
+.sport-badge.badminton { background: linear-gradient(135deg, #FFEAA7, #FFF4D2); }
+.sport-badge.pingpong { background: linear-gradient(135deg, #DDA0DD, #E8B5E8); }
+.sport-badge.tennis { background: linear-gradient(135deg, #98D8C8, #B4E8D8); }
+.sport-badge.fitness { background: linear-gradient(135deg, #F7DC6F, #FAE8A6); }
+.sport-badge.yoga { background: linear-gradient(135deg, #A29BFE, #C2BDFE); }
+.sport-badge.cycling { background: linear-gradient(135deg, #74B9FF, #98D1FF); }
+.sport-badge.climbing { background: linear-gradient(135deg, #55EFC4, #7AF5D0); }
+.sport-badge.dance { background: linear-gradient(135deg, #FD79A8, #FE9AC5); }
+
+.sport-icon {
+  font-size: 50rpx;
+}
+
+.sport-info {
+  flex: 1;
+}
+
+.sport-name {
+  display: block;
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.record-date {
+  display: block;
+  font-size: 28rpx;
+  color: #666;
+  margin-bottom: 4rpx;
+}
+
+.record-time {
+  display: block;
+  font-size: 24rpx;
+  color: #999;
+}
+
+.stats-grid {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1rpx solid #f0f0f0;
+  padding-top: 24rpx;
+}
+
+.stat-item {
+  flex: 1;
+  text-align: center;
+  padding: 0 16rpx;
+}
+
+.stat-number {
+  display: block;
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #007bff;
+  margin-bottom: 8rpx;
+  line-height: 1;
+}
+
+.stat-label {
+  display: block;
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 4rpx;
+}
+
+.stat-unit {
+  display: block;
+  font-size: 20rpx;
+  color: #999;
+}
+
+/* 筛选区域 */
+.filter-section {
+  background: white;
+  border-radius: 24rpx;
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.06);
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.section-count {
+  font-size: 26rpx;
+  color: #8e8e93;
+}
+
+.filter-tabs {
+  display: flex;
+  gap: 16rpx;
+}
+
+.filter-tab {
+  flex: 1;
+  text-align: center;
+  padding: 20rpx 0;
+  background: #f8f9fa;
+  border-radius: 12rpx;
+  font-size: 26rpx;
+  color: #666;
+  transition: all 0.3s ease;
+}
+
+.filter-tab.active {
+  background: #007bff;
+  color: white;
+  font-weight: 500;
+}
+
+/* 详细信息卡片 */
+.detail-card, .benefits-card, .related-section {
+  background: white;
+  border-radius: 24rpx;
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.06);
+}
+
+.card-header {
+  margin-bottom: 24rpx;
+}
+
+.card-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.detail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.detail-item:last-child {
+  border-bottom: none;
+}
+
+.detail-left {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.detail-icon {
+  font-size: 28rpx;
+  margin-right: 16rpx;
+  width: 40rpx;
+  text-align: center;
+}
+
+.detail-label {
+  font-size: 28rpx;
+  color: #666;
+}
+
+.detail-value {
+  font-size: 28rpx;
+  color: #333;
+  text-align: right;
+  max-width: 60%;
+}
+
+.detail-value.link {
+  display: flex;
+  align-items: center;
+  color: #007bff;
+}
+
+.link-text {
+  margin-right: 8rpx;
+}
+
+.link-arrow {
+  font-size: 28rpx;
+}
+
+.notes {
+  text-align: left;
+}
+
+.notes-text {
+  line-height: 1.6;
+  color: #666;
+}
+
+/* 健康收益 */
+.benefits-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.benefit-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx;
+  background: #f8f9fa;
+  border-radius: 12rpx;
+}
+
+.benefit-icon {
+  font-size: 28rpx;
+  margin-right: 16rpx;
+  width: 40rpx;
+  text-align: center;
+}
+
+.benefit-text {
+  font-size: 26rpx;
+  color: #666;
+  flex: 1;
+}
+
+/* 相关记录 */
+.related-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.related-item {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  background: #f8f9fa;
+  border-radius: 16rpx;
+  border-left: 6rpx solid #007bff;
+}
+
+.related-type {
+  font-size: 22rpx;
+  color: #007bff;
+  background: rgba(0, 123, 255, 0.1);
+  padding: 6rpx 12rpx;
+  border-radius: 12rpx;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+
+.related-date {
+  font-size: 26rpx;
+  color: #333;
+  flex: 1;
+  margin-right: 16rpx;
+}
+
+.related-duration {
+  font-size: 24rpx;
+  color: #666;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+
+.related-calories {
+  font-size: 24rpx;
+  color: #ff6b6b;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 120rpx 40rpx;
+  background: white;
+  border-radius: 24rpx;
+  margin: 40rpx 0;
+}
+
+.empty-icon {
+  font-size: 120rpx;
+  display: block;
+  margin-bottom: 32rpx;
+}
+
+.empty-text {
+  font-size: 32rpx;
+  color: #666;
+  display: block;
+  margin-bottom: 16rpx;
+  font-weight: 500;
+}
+
+.empty-tip {
+  font-size: 26rpx;
+  color: #999;
+  display: block;
+  margin-bottom: 48rpx;
+  line-height: 1.4;
+}
+
+.empty-actions {
+  display: flex;
+  gap: 20rpx;
+  justify-content: center;
+}
+
+.empty-btn {
+  border-radius: 20rpx;
+  padding: 20rpx 40rpx;
+  font-size: 28rpx;
+  min-width: 200rpx;
+}
+
+.empty-btn.primary {
+  background: #007bff;
+  color: white;
+}
+
+/* 底部操作栏 */
+.action-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  padding: 20rpx 30rpx;
+  display: flex;
+  gap: 20rpx;
+  box-shadow: 0 -4rpx 20rpx rgba(0,0,0,0.1);
+}
+
+.action-btn {
+  flex: 1;
+  border: none;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  font-size: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  font-weight: 500;
+}
+
+.action-btn.edit {
+  background: #007bff;
+  color: white;
+}
+
+.action-btn.delete {
+  background: #dc3545;
+  color: white;
+}
+
+.btn-icon {
+  font-size: 32rpx;
+}
+
+/* 加载状态 */
+.loading-state {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255,255,255,0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.loading-content {
+  text-align: center;
+}
+
+.loading-spinner {
+  width: 60rpx;
+  height: 60rpx;
+  border: 4rpx solid #f1f3f4;
+  border-top: 4rpx solid #007bff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 20rpx;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #666;
+}

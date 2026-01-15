@@ -1,0 +1,258 @@
+/* pages/reportDetail/index.wxss */
+.report-detail-page {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+  position: relative;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 30rpx;
+  background: white;
+  border-bottom: 1rpx solid #eee;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.header-left .back-btn {
+  display: flex;
+  align-items: center;
+  font-size: 28rpx;
+  color: #007AFF;
+}
+
+.back-btn .icon {
+  margin-right: 8rpx;
+}
+
+.header-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.detail-content {
+  height: calc(100vh - 200rpx);
+  padding: 20rpx;
+}
+
+.info-card {
+  background: white;
+  border-radius: 12rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.05);
+}
+
+.card-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 25rpx;
+  padding-bottom: 15rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.info-item:last-child {
+  margin-bottom: 0;
+}
+
+.info-label {
+  font-size: 28rpx;
+  color: #666;
+  flex-shrink: 0;
+}
+
+.info-value {
+  font-size: 28rpx;
+  color: #333;
+  text-align: right;
+  flex: 1;
+  margin-left: 20rpx;
+}
+
+/* 状态样式 */
+.status-pending {
+  color: #856404;
+  background: #FFF3CD;
+  padding: 8rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+}
+
+.status-processing {
+  color: #004085;
+  background: #CCE5FF;
+  padding: 8rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+}
+
+.status-resolved {
+  color: #155724;
+  background: #D4EDDA;
+  padding: 8rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+}
+
+.status-rejected {
+  color: #721C24;
+  background: #F8D7DA;
+  padding: 8rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+}
+
+.content-text {
+  font-size: 28rpx;
+  color: #333;
+  line-height: 1.6;
+  word-break: break-all;
+}
+
+.evidence-section {
+  text-align: center;
+}
+
+.evidence-image {
+  width: 300rpx;
+  height: 300rpx;
+  border-radius: 8rpx;
+  background: #f8f8f8;
+}
+
+.evidence-tip {
+  font-size: 24rpx;
+  color: #999;
+  margin-top: 15rpx;
+}
+
+.admin-notes {
+  background: #F8F9FA;
+  padding: 20rpx;
+  border-radius: 8rpx;
+  border-left: 4rpx solid #007AFF;
+}
+
+.notes-label {
+  font-size: 26rpx;
+  color: #666;
+  font-weight: bold;
+  margin-bottom: 10rpx;
+}
+
+.notes-content {
+  font-size: 26rpx;
+  color: #333;
+  line-height: 1.4;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 100rpx 40rpx;
+  color: #999;
+}
+
+.empty-icon {
+  font-size: 80rpx;
+  margin-bottom: 20rpx;
+}
+
+.empty-text {
+  font-size: 32rpx;
+  margin-bottom: 10rpx;
+}
+
+.empty-subtext {
+  font-size: 26rpx;
+}
+
+/* 底部操作栏 */
+.action-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  padding: 20rpx 30rpx;
+  border-top: 1rpx solid #eee;
+  display: flex;
+  justify-content: center;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20rpx 40rpx;
+  border-radius: 50rpx;
+  font-size: 28rpx;
+  font-weight: bold;
+  min-width: 200rpx;
+}
+
+.delete-btn {
+  background: #FF3B30;
+  color: white;
+}
+
+.btn-icon {
+  margin-right: 10rpx;
+  font-size: 24rpx;
+}
+
+.btn-text {
+  font-size: 28rpx;
+}
+
+/* 加载状态 */
+.loading-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.loading-content {
+  background: white;
+  padding: 40rpx;
+  border-radius: 12rpx;
+  text-align: center;
+}
+
+.loading-spinner {
+  width: 40rpx;
+  height: 40rpx;
+  border: 4rpx solid #f3f3f3;
+  border-top: 4rpx solid #007AFF;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 20rpx;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #333;
+}

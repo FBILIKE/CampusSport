@@ -1,0 +1,1255 @@
+{% extends "layout.html" %}
+{% block title %}用户管理{% endblock %}
+
+{% block content %}
+<style>
+    /* 添加进度条动画 */
+    @keyframes progress-animation {
+        0% {
+            background-position: 0 0;
+        }
+
+        100% {
+            background-position: 40px 0;
+        }
+    }
+
+    .progress-bar-animated {
+        background-image: linear-gradient(45deg,
+                rgba(255, 255, 255, 0.15) 25%,
+                transparent 25%,
+                transparent 50%,
+                rgba(255, 255, 255, 0.15) 50%,
+                rgba(255, 255, 255, 0.15) 75%,
+                transparent 75%,
+                transparent);
+        background-size: 40px 40px;
+        animation: progress-animation 1s linear infinite;
+    }
+
+    /* 滚动条样式 */
+    #errorList::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    #errorList::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 3px;
+    }
+
+    #errorList::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 3px;
+    }
+
+    #errorList::-webkit-scrollbar-thumb:hover {
+        background: #555;
+    }
+
+    /* 搜索框样式 */
+    .search-box {
+        position: relative;
+        width: 300px;
+    }
+
+    .search-box i {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6c757d;
+    }
+
+    .search-box .form-control {
+        padding-left: 40px;
+    }
+
+    /* 用户类型选择器 */
+    .user-type-selector .btn-check:checked+.btn {
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+</style>
+
+<div class="fade-in-up">
+    <div class="content-card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-users text-primary me-2"></i>用户列表
+            </h3>
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary" onclick="showAddUserModal()">
+                    <i class="fas fa-user-plus me-1"></i>添加用户
+                </button>
+                <button class="btn btn-success" onclick="showBatchImportModal()">
+                    <i class="fas fa-file-excel me-1"></i>批量导入
+                </button>
+                <button class="btn btn-danger" onclick="showBatchDeleteModal()" id="batchDeleteBtn" disabled>
+                    <i class="fas fa-trash me-1"></i>批量删除
+                </button>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" class="form-control" id="searchInput" placeholder="搜索用户...">
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover" id="usersTable">
+                    <thead>
+                        <tr>
+                            <th width="40">
+                                <input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)">
+                            </th>
+                            <th>ID</th>
+                            <th>学号/工号</th>
+                            <th>昵称</th>
+                            <th>用户类型</th>
+                            <th>院系</th>
+                            <th>擅长运动</th>
+                            <th>状态</th>
+                            <th>注册时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if users %}
+                        {% for user in users %}
+                        <tr data-user-id="{{ user.id }}">
+                            <td>
+                                <input type="checkbox" class="user-checkbox" value="{{ user.id }}"
+                                    onchange="updateBatchDeleteButton()">
+                            </td>
+                            <td>{{ user.id }}</td>
+                            <td>{{ user.username }}</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    {% if user.avatar %}
+                                    <img src="{{ user.avatar }}" alt="头像" class="rounded-circle me-2"
+                                        style="width: 30px; height: 30px;">
+                                    {% else %}
+                                    <div class="rounded-circle bg-secondary me-2 d-flex align-items-center justify-content-center"
+                                        style="width: 30px; height: 30px;">
+                                        <i class="fas fa-user text-white"></i>
+                                    </div>
+                                    {% endif %}
+                                    {{ user.nickname }}
+                                </div>
+                            </td>
+                            <td>
+                                {% if user.is_admin %}
+                                <span class="badge bg-warning">
+                                    <i class="fas fa-crown me-1"></i>管理员
+                                </span>
+                                {% else %}
+                                <span class="badge bg-info">
+                                    <i class="fas fa-user me-1"></i>普通用户
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td>{{ user.department or '未设置' }}</td>
+                            <td>{{ user.skilled_sport or '未设置' }}</td>
+                            <td>
+                                {% if user.is_banned %}
+                                <span class="badge bg-danger">已封禁</span>
+                                {% else %}
+                                <span class="badge bg-success">正常</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if user.created_at %}
+                                {{ user.created_at.strftime('%Y-%m-%d') }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    {% if user.is_banned %}
+                                    <button class="btn btn-outline-success" onclick="unbanUser({{ user.id }})"
+                                        title="解封">
+                                        <i class="fas fa-unlock"></i>
+                                    </button>
+                                    {% else %}
+                                    <button class="btn btn-outline-warning" onclick="banUser({{ user.id }})" title="封禁">
+                                        <i class="fas fa-ban"></i>
+                                    </button>
+                                    {% endif %}
+
+                                    {% if not user.is_admin %}
+                                    <button class="btn btn-outline-secondary" onclick="setAsAdmin({{ user.id }})"
+                                        title="设为管理员">
+                                        <i class="fas fa-user-shield"></i>
+                                    </button>
+                                    {% else %}
+                                    <button class="btn btn-outline-dark" onclick="setAsUser({{ user.id }})"
+                                        title="设为普通用户">
+                                        <i class="fas fa-user"></i>
+                                    </button>
+                                    {% endif %}
+
+                                    <button class="btn btn-outline-info" onclick="viewUserDetails({{ user.id }})"
+                                        title="详情">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-outline-danger"
+                                        onclick="deleteSingleUser({{ user.id }}, '{{ user.username }}')" title="删除">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% else %}
+                        <tr>
+                            <td colspan="10" class="text-center text-muted py-4">
+                                <i class="fas fa-users fa-2x mb-2"></i>
+                                <br>暂无用户数据
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 添加用户模态框 -->
+<div class="modal fade" id="addUserModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-user-plus text-primary me-2"></i>添加用户
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addUserForm">
+                    <div class="mb-3">
+                        <label class="form-label">用户类型 <span class="text-danger">*</span></label>
+                        <div class="user-type-selector">
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <input type="radio" class="btn-check" name="user_type" id="user_type_normal"
+                                        value="user" checked>
+                                    <label class="btn btn-outline-primary w-100" for="user_type_normal">
+                                        <i class="fas fa-user me-2"></i>普通用户
+                                    </label>
+                                </div>
+                                <div class="col-6">
+                                    <input type="radio" class="btn-check" name="user_type" id="user_type_admin"
+                                        value="admin">
+                                    <label class="btn btn-outline-warning w-100" for="user_type_admin">
+                                        <i class="fas fa-crown me-2"></i>管理员
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="username" class="form-label">学号/工号 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="username" name="username" required>
+                        <div class="form-text">用户的唯一标识，不能重复</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="nickname" class="form-label">昵称 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="nickname" name="nickname" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="department" class="form-label">院系 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="department" name="department" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="skilled_sport" class="form-label">擅长运动</label>
+                        <select class="form-select" id="skilled_sport" name="skilled_sport">
+                            <option value="">请选择擅长运动</option>
+                            <option value="篮球">篮球</option>
+                            <option value="足球">足球</option>
+                            <option value="羽毛球">羽毛球</option>
+                            <option value="乒乓球">乒乓球</option>
+                            <option value="网球">网球</option>
+                            <option value="游泳">游泳</option>
+                            <option value="跑步">跑步</option>
+                            <option value="健身">健身</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="level" class="form-label">水平等级</label>
+                        <select class="form-select" id="level" name="level">
+                            <option value="beginner">初级</option>
+                            <option value="intermediate">中级</option>
+                            <option value="advanced">高级</option>
+                        </select>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        初始密码将设置为：<strong>123456</strong>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" onclick="addSingleUser()">添加用户</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 批量导入模态框 -->
+<div class="modal fade" id="batchImportModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-file-excel text-success me-2"></i>批量导入用户
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="batchImportForm" enctype="multipart/form-data">
+                    <div class="alert alert-info mb-3">
+                        <div class="d-flex">
+                            <i class="fas fa-info-circle me-2 mt-1"></i>
+                            <div>
+                                <strong>导入说明：</strong>
+                                <ul class="mb-0 mt-1">
+                                    <li>仅支持Excel文件(.xlsx, .xls)</li>
+                                    <li>必需列：<code>username</code>, <code>nickname</code>, <code>department</code></li>
+                                    <li>可选列：<code>skilled_sport</code>, <code>level</code></li>
+                                    <li>初始密码统一设置为：<strong>123456</strong></li>
+                                    <li>水平等级支持：初级/中级/高级 或 beginner/intermediate/advanced</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="excelFile" class="form-label">选择Excel文件 <span class="text-danger">*</span></label>
+                        <input type="file" class="form-control" id="excelFile" name="file" accept=".xlsx,.xls" required>
+                        <div class="form-text">请选择要导入的Excel文件</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <button type="button" class="btn btn-outline-info w-100" onclick="downloadTemplate()">
+                            <i class="fas fa-download me-1"></i>下载导入模板
+                        </button>
+                    </div>
+
+                    <!-- 进度条 -->
+                    <div id="importProgress" style="display: none;">
+                        <div class="d-flex justify-content-between mb-1">
+                            <small>导入进度</small>
+                            <small id="progressText">0%</small>
+                        </div>
+                        <div class="progress" style="height: 6px;">
+                            <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated"
+                                role="progressbar" style="width: 0%"></div>
+                        </div>
+                        <div class="mt-2 text-center">
+                            <small id="importStatus" class="text-muted">准备导入...</small>
+                        </div>
+                    </div>
+
+                    <!-- 结果显示 -->
+                    <div id="importResult" style="display: none;">
+                        <div class="alert" id="resultAlert">
+                            <div class="d-flex align-items-start">
+                                <i id="resultIcon" class="fas fa-check-circle me-2 mt-1"></i>
+                                <div>
+                                    <h6 id="resultTitle" class="mb-1"></h6>
+                                    <p id="resultMessage" class="mb-0 small"></p>
+                                    <div id="errorList" class="mt-2" style="max-height: 150px; overflow-y: auto;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-success" onclick="startBatchImport()" id="importBtn">
+                    <i class="fas fa-upload me-1"></i>开始导入
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 用户详情模态框 -->
+<div class="modal fade" id="userDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">用户详情</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="userDetailContent">
+                <div class="text-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">加载中...</span>
+                    </div>
+                    <p class="mt-2">正在加载用户信息...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- 在head部分或者extra_js之前添加 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+    // 辅助函数：显示确认对话框（支持HTML内容）
+    function showConfirm(message, callback, isHtml = false) {
+        const modalHtml = `
+            <div class="modal fade" id="confirmModal" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title text-warning">
+                                <i class="fas fa-exclamation-triangle me-2"></i>确认操作
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            ${isHtml ? message : `<p class="mb-0">${message}</p>`}
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                            <button type="button" class="btn btn-danger" id="confirmBtn">确认</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // 移除已存在的模态框
+        const existingModal = document.getElementById('confirmModal');
+        if (existingModal) {
+            existingModal.remove();
+        }
+
+        // 添加到body
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+
+        const modal = new bootstrap.Modal(document.getElementById('confirmModal'));
+        modal.show();
+
+        // 确认按钮事件
+        document.getElementById('confirmBtn').onclick = function () {
+            modal.hide();
+            setTimeout(() => {
+                const modalElement = document.getElementById('confirmModal');
+                if (modalElement) {
+                    modalElement.remove();
+                }
+                callback();
+            }, 300);
+        };
+
+        // 模态框隐藏时移除
+        document.getElementById('confirmModal').addEventListener('hidden.bs.modal', function () {
+            this.remove();
+        });
+    }
+
+    // 辅助函数：显示Toast消息
+    function showToast(message, type = 'info') {
+        const toastTypes = {
+            'success': 'bg-success',
+            'danger': 'bg-danger',
+            'warning': 'bg-warning',
+            'info': 'bg-info'
+        };
+
+        const toastClass = toastTypes[type] || 'bg-info';
+        const toastId = 'toast-' + Date.now();
+
+        const toastHtml = `
+            <div id="${toastId}" class="toast align-items-center text-white ${toastClass} border-0" role="alert">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        ${message}
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+        `;
+
+        // 添加到toast容器
+        let toastContainer = document.getElementById('toastContainer');
+        if (!toastContainer) {
+            toastContainer = document.createElement('div');
+            toastContainer.id = 'toastContainer';
+            toastContainer.className = 'toast-container position-fixed top-0 end-0 p-3';
+            document.body.appendChild(toastContainer);
+        }
+
+        toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+
+        // 显示toast
+        const toastElement = new bootstrap.Toast(document.getElementById(toastId), {
+            delay: 3000
+        });
+        toastElement.show();
+
+        // 移除toast元素
+        toastElement._element.addEventListener('hidden.bs.toast', function () {
+            this.remove();
+        });
+    }
+
+    // 用户管理功能
+    function showAddUserModal() {
+        // 重置表单
+        document.getElementById('addUserForm').reset();
+        // 默认选择普通用户
+        document.getElementById('user_type_normal').checked = true;
+
+        const modal = new bootstrap.Modal(document.getElementById('addUserModal'));
+        modal.show();
+    }
+
+    function showBatchImportModal() {
+        // 重置表单和结果显示
+        document.getElementById('batchImportForm').reset();
+        document.getElementById('importProgress').style.display = 'none';
+        document.getElementById('importResult').style.display = 'none';
+        document.getElementById('importBtn').disabled = false;
+
+        const modal = new bootstrap.Modal(document.getElementById('batchImportModal'));
+        modal.show();
+    }
+
+    // 修改下载模板函数为更可靠的版本
+    // 使用SheetJS生成Excel模板
+    function downloadTemplate() {
+        try {
+            // 显示加载状态
+            const importBtn = document.getElementById('importBtn');
+            const originalText = importBtn.innerHTML;
+            importBtn.disabled = true;
+            importBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>生成Excel模板...';
+
+            // 1. 创建Excel工作簿
+            const wb = XLSX.utils.book_new();
+
+            // 2. 创建模板数据
+            const templateData = [
+                // 表头（中文说明）
+                ['【用户批量导入模板】', '', '', '', ''],
+                ['', '', '', '', ''],
+                ['★ 使用说明：', '', '', '', ''],
+                ['1. 必需列：username（学号/工号）、nickname（昵称）、department（院系）', '', '', '', ''],
+                ['2. 可选列：skilled_sport（擅长运动）、level（水平等级）', '', '', '', ''],
+                ['3. 水平等级可填：初级/中级/高级 或 beginner/intermediate/advanced', '', '', '', ''],
+                ['4. 初始密码统一设置为：123456', '', '', '', ''],
+                ['5. 请勿修改或删除列名，可在示例下方添加新数据', '', '', '', ''],
+                ['', '', '', '', ''],
+                ['★ 数据列名（请确保以下列名正确）：', '', '', '', ''],
+                // 实际表头
+                ['username', 'nickname', 'department', 'skilled_sport', 'level'],
+                // 示例数据
+                ['2023001', '张三', '计算机学院', '篮球', '初级'],
+                ['2023002', '李四', '数学学院', '足球', '中级'],
+                ['2023003', '王五', '物理学院', '羽毛球', '高级'],
+                ['2023004', '赵六', '化学学院', '游泳', 'beginner'],
+                ['2023005', '钱七', '外国语学院', '', 'intermediate'],
+                ['', '在此添加更多用户...', '', '', '']
+            ];
+
+            // 3. 创建工作表
+            const ws = XLSX.utils.aoa_to_sheet(templateData);
+
+            // 4. 设置列宽
+            const colWidths = [
+                { wch: 15 }, // username
+                { wch: 12 }, // nickname
+                { wch: 20 }, // department
+                { wch: 15 }, // skilled_sport
+                { wch: 12 }  // level
+            ];
+            ws['!cols'] = colWidths;
+
+            // 5. 合并单元格（给标题和说明）
+            if (!ws['!merges']) ws['!merges'] = [];
+
+            // 合并第一行标题
+            ws['!merges'].push({ s: { r: 0, c: 0 }, e: { r: 0, c: 4 } });
+
+            // 6. 设置单元格样式
+            const range = XLSX.utils.decode_range(ws['!ref']);
+
+            // 遍历所有单元格设置样式
+            for (let R = range.s.r; R <= range.e.r; ++R) {
+                for (let C = range.s.c; C <= range.e.c; ++C) {
+                    const cell_address = { c: C, r: R };
+                    const cell_ref = XLSX.utils.encode_cell(cell_address);
+
+                    if (!ws[cell_ref]) continue;
+
+                    // 根据行设置样式
+                    if (R === 0) {
+                        // 标题行
+                        ws[cell_ref].s = {
+                            font: {
+                                bold: true,
+                                sz: 16,
+                                color: { rgb: "FFFFFF" }
+                            },
+                            fill: { fgColor: { rgb: "4472C4" } },
+                            alignment: { horizontal: "center", vertical: "center" }
+                        };
+                    } else if (R === 10) {
+                        // 表头行
+                        ws[cell_ref].s = {
+                            font: {
+                                bold: true,
+                                color: { rgb: "FFFFFF" }
+                            },
+                            fill: { fgColor: { rgb: "70AD47" } },
+                            alignment: { horizontal: "center" }
+                        };
+                    } else if (R >= 2 && R <= 8) {
+                        // 说明行
+                        ws[cell_ref].s = {
+                            font: {
+                                bold: R === 2 || R === 9,
+                                color: { rgb: R === 2 || R === 9 ? "FF0000" : "000000" }
+                            }
+                        };
+                    } else if (R >= 11 && R <= 15) {
+                        // 示例数据行
+                        ws[cell_ref].s = {
+                            fill: { fgColor: { rgb: "F2F2F2" } }
+                        };
+                    }
+                }
+            }
+
+            // 7. 添加工作表到工作簿
+            XLSX.utils.book_append_sheet(wb, ws, "用户模板");
+
+            // 8. 生成Excel文件
+            const wbout = XLSX.write(wb, {
+                bookType: 'xlsx',
+                type: 'array'
+            });
+
+            // 9. 创建Blob并下载
+            const blob = new Blob([wbout], {
+                type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            });
+
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+
+            link.href = url;
+            link.download = '用户批量导入模板.xlsx';
+            link.style.display = 'none';
+
+            document.body.appendChild(link);
+            link.click();
+
+            // 清理
+            setTimeout(() => {
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+
+                // 恢复按钮状态
+                importBtn.disabled = false;
+                importBtn.innerHTML = originalText;
+            }, 100);
+
+            showToast('Excel模板下载成功！', 'success');
+
+        } catch (error) {
+            console.error('生成Excel模板失败:', error);
+
+            // 恢复按钮状态
+            const importBtn = document.getElementById('importBtn');
+            importBtn.disabled = false;
+            importBtn.innerHTML = '<i class="fas fa-upload me-1"></i>开始导入';
+
+            // 如果SheetJS加载失败，提供备用方案
+            if (typeof XLSX === 'undefined') {
+                showToast('Excel库加载失败，请刷新页面重试', 'danger');
+
+                // 提供手动创建说明
+                const manualGuide = `
+无法自动生成Excel模板，请手动创建：
+
+1. 打开Excel软件
+2. 创建以下5列：
+   A列：username（学号/工号）
+   B列：nickname（昵称）
+   C列：department（院系）
+   D列：skilled_sport（擅长运动，可选）
+   E列：level（水平等级，可选）
+
+3. 填写示例数据：
+   2023001, 张三, 计算机学院, 篮球, 初级
+   2023002, 李四, 数学学院, 足球, 中级
+
+4. 保存为 .xlsx 格式
+            `;
+
+                alert('Excel模板生成失败\n\n' + manualGuide);
+            } else {
+                showToast('模板生成失败: ' + error.message, 'danger');
+            }
+        }
+    }
+
+    // 开始批量导入
+    function startBatchImport() {
+        const fileInput = document.getElementById('excelFile');
+        const form = document.getElementById('batchImportForm');
+        const importBtn = document.getElementById('importBtn');
+
+        if (!fileInput.files || fileInput.files.length === 0) {
+            showToast('请选择要导入的Excel文件', 'warning');
+            return;
+        }
+
+        // 禁用按钮，防止重复点击
+        importBtn.disabled = true;
+
+        // 显示进度条
+        document.getElementById('importProgress').style.display = 'block';
+        document.getElementById('importResult').style.display = 'none';
+        updateProgress(0, '开始上传文件...');
+
+        // 创建FormData
+        const formData = new FormData(form);
+
+        // 显示上传进度
+        const xhr = new XMLHttpRequest();
+
+        // 上传进度事件
+        xhr.upload.addEventListener('progress', function (e) {
+            if (e.lengthComputable) {
+                const percentComplete = Math.round((e.loaded / e.total) * 100);
+                updateProgress(percentComplete, `上传文件中... ${percentComplete}%`);
+            }
+        });
+
+        // 完成事件
+        xhr.addEventListener('load', function () {
+            if (xhr.status === 200) {
+                try {
+                    const response = JSON.parse(xhr.responseText);
+                    handleImportResult(response);
+                } catch (error) {
+                    showImportError('解析响应失败: ' + error.message);
+                }
+            } else {
+                showImportError('服务器错误: ' + xhr.status);
+            }
+        });
+
+        // 错误事件
+        xhr.addEventListener('error', function () {
+            showImportError('网络错误，请检查网络连接');
+        });
+
+        // 发送请求
+        xhr.open('POST', '/admin/api/users/batch-import');
+        xhr.send(formData);
+    }
+
+    // 更新进度条
+    function updateProgress(percentage, message) {
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const importStatus = document.getElementById('importStatus');
+
+        progressBar.style.width = percentage + '%';
+        progressText.textContent = percentage + '%';
+        importStatus.textContent = message;
+    }
+
+    // 处理导入结果
+    function handleImportResult(response) {
+        const importBtn = document.getElementById('importBtn');
+        const importResult = document.getElementById('importResult');
+        const resultAlert = document.getElementById('resultAlert');
+        const resultIcon = document.getElementById('resultIcon');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultMessage = document.getElementById('resultMessage');
+        const errorList = document.getElementById('errorList');
+
+        // 隐藏进度条，显示结果
+        document.getElementById('importProgress').style.display = 'none';
+        importResult.style.display = 'block';
+
+        if (response.success) {
+            // 成功
+            resultAlert.className = 'alert alert-success';
+            resultIcon.className = 'fas fa-check-circle me-2 mt-1';
+            resultTitle.textContent = '导入完成';
+            resultMessage.textContent = response.message;
+
+            // 显示统计信息
+            const stats = response.data;
+            resultMessage.innerHTML = `
+            ${response.message}<br>
+            <small class="text-muted">
+                总计: ${stats.total} 条 | 
+                成功: <span class="text-success">${stats.success}</span> 条 | 
+                失败: <span class="text-danger">${stats.failed}</span> 条
+            </small>
+        `;
+
+            // 显示错误列表（如果有）
+            if (stats.errors && stats.errors.length > 0) {
+                errorList.innerHTML = `
+                <strong class="small">错误详情:</strong>
+                <div class="mt-1 small">
+                    ${stats.errors.map((error, index) =>
+                    `<div class="text-danger">${index + 1}. ${error}</div>`
+                ).join('')}
+                </div>
+            `;
+            } else {
+                errorList.innerHTML = '';
+            }
+
+            // 如果有成功导入的记录，显示刷新按钮
+            if (stats.success > 0) {
+                const refreshBtn = document.createElement('button');
+                refreshBtn.className = 'btn btn-sm btn-outline-primary mt-2';
+                refreshBtn.innerHTML = '<i class="fas fa-sync-alt me-1"></i>刷新用户列表';
+                refreshBtn.onclick = function () {
+                    location.reload();
+                };
+                resultMessage.appendChild(document.createElement('br'));
+                resultMessage.appendChild(refreshBtn);
+            }
+
+            // 重新启用导入按钮
+            importBtn.disabled = false;
+
+        } else {
+            // 失败
+            resultAlert.className = 'alert alert-danger';
+            resultIcon.className = 'fas fa-exclamation-circle me-2 mt-1';
+            resultTitle.textContent = '导入失败';
+            resultMessage.textContent = response.error || '未知错误';
+
+            // 显示错误详情
+            if (response.data && response.data.errors) {
+                errorList.innerHTML = `
+                <strong class="small">错误详情:</strong>
+                <div class="mt-1 small">
+                    ${response.data.errors.map((error, index) =>
+                    `<div class="text-danger">${index + 1}. ${error}</div>`
+                ).join('')}
+                </div>
+            `;
+            }
+
+            // 重新启用导入按钮
+            importBtn.disabled = false;
+        }
+    }
+
+    // 显示导入错误
+    function showImportError(message) {
+        const importBtn = document.getElementById('importBtn');
+        const importResult = document.getElementById('importResult');
+        const resultAlert = document.getElementById('resultAlert');
+        const resultIcon = document.getElementById('resultIcon');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultMessage = document.getElementById('resultMessage');
+
+        document.getElementById('importProgress').style.display = 'none';
+        importResult.style.display = 'block';
+
+        resultAlert.className = 'alert alert-danger';
+        resultIcon.className = 'fas fa-exclamation-circle me-2 mt-1';
+        resultTitle.textContent = '导入失败';
+        resultMessage.textContent = message;
+
+        importBtn.disabled = false;
+    }
+
+    function showBatchDeleteModal() {
+        const selectedCheckboxes = document.querySelectorAll('.user-checkbox:checked');
+        const selectedCount = selectedCheckboxes.length;
+
+        if (selectedCount === 0) {
+            showToast('请先选择要删除的用户', 'warning');
+            return;
+        }
+
+        // 获取选中的用户ID和用户名
+        const selectedUsers = [];
+        selectedCheckboxes.forEach(checkbox => {
+            const row = checkbox.closest('tr');
+            const username = row.cells[2].textContent; // 第三列是username
+            selectedUsers.push({
+                id: checkbox.value,
+                username: username
+            });
+        });
+
+        // 构建确认消息
+        let confirmMessage = `确定要删除选中的 ${selectedCount} 个用户吗？<br><br>`;
+        confirmMessage += '即将删除的用户：<br>';
+        selectedUsers.slice(0, 5).forEach(user => {
+            confirmMessage += `• ${user.username}<br>`;
+        });
+        if (selectedCount > 5) {
+            confirmMessage += `• ...等 ${selectedCount} 个用户<br>`;
+        }
+        confirmMessage += '<br><strong class="text-danger">此操作不可恢复！</strong>';
+
+        showConfirm(confirmMessage, function () {
+            batchDeleteUsers(selectedUsers.map(user => user.id));
+        }, true); // true 表示使用HTML内容
+    }
+
+    // 批量删除用户
+    function batchDeleteUsers(userIds) {
+        fetch('/admin/api/users/delete', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ user_ids: userIds })
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast(`成功删除 ${userIds.length} 个用户`, 'success');
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showToast('删除失败: ' + data.error, 'danger');
+                }
+            })
+            .catch(error => {
+                showToast('删除失败: ' + error.message, 'danger');
+            });
+    }
+
+    function toggleSelectAll(checkbox) {
+        const checkboxes = document.querySelectorAll('.user-checkbox');
+        checkboxes.forEach(cb => cb.checked = checkbox.checked);
+        updateBatchDeleteButton();
+    }
+
+    function updateBatchDeleteButton() {
+        const selectedCount = document.querySelectorAll('.user-checkbox:checked').length;
+        const batchDeleteBtn = document.getElementById('batchDeleteBtn');
+
+        if (selectedCount > 0) {
+            batchDeleteBtn.disabled = false;
+            batchDeleteBtn.innerHTML = `<i class="fas fa-trash me-1"></i>批量删除 (${selectedCount})`;
+        } else {
+            batchDeleteBtn.disabled = true;
+            batchDeleteBtn.innerHTML = `<i class="fas fa-trash me-1"></i>批量删除`;
+        }
+    }
+
+    // 添加单个用户
+    function addSingleUser() {
+        const form = document.getElementById('addUserForm');
+        const formData = new FormData(form);
+
+        // 转换为JSON对象
+        const userData = {};
+        for (let [key, value] of formData.entries()) {
+            userData[key] = value;
+        }
+
+        // 获取用户类型
+        const userType = document.querySelector('input[name="user_type"]:checked').value;
+        userData.is_admin = userType === 'admin';
+
+        // 验证必需字段
+        if (!userData.username || !userData.nickname || !userData.department) {
+            showToast('请填写所有必需字段', 'warning');
+            return;
+        }
+
+        console.log('添加用户数据:', userData);
+
+        // 发送API请求
+        fetch('/admin/api/users/add', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(userData)
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast(data.message || '用户添加成功', 'success');
+                    // 关闭模态框
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('addUserModal'));
+                    modal.hide();
+                    // 刷新页面
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showToast('添加失败: ' + data.error, 'danger');
+                }
+            })
+            .catch(error => {
+                console.error('添加用户错误:', error);
+                showToast('添加失败: ' + error.message, 'danger');
+            });
+    }
+
+    // 用户权限管理
+    function setAsAdmin(userId) {
+        showConfirm('确定要将此用户设为管理员吗？', function () {
+            fetch(`/admin/api/users/${userId}/set-admin`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast('用户已设为管理员', 'success');
+                        setTimeout(() => location.reload(), 1000);
+                    } else {
+                        showToast('操作失败: ' + data.error, 'danger');
+                    }
+                })
+                .catch(error => {
+                    showToast('网络错误: ' + error.message, 'danger');
+                });
+        });
+    }
+
+    function setAsUser(userId) {
+        showConfirm('确定要将此管理员设为普通用户吗？', function () {
+            fetch(`/admin/api/users/${userId}/set-user`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast('管理员已设为普通用户', 'success');
+                        setTimeout(() => location.reload(), 1000);
+                    } else {
+                        showToast('操作失败: ' + data.error, 'danger');
+                    }
+                })
+                .catch(error => {
+                    showToast('网络错误: ' + error.message, 'danger');
+                });
+        });
+    }
+
+    function banUser(userId) {
+        showConfirm('确定要封禁这个用户吗？', function () {
+            fetch(`/admin/api/users/${userId}/ban`, { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast('用户封禁成功', 'success');
+                        setTimeout(() => location.reload(), 1000);
+                    } else {
+                        showToast('操作失败: ' + data.error, 'danger');
+                    }
+                })
+                .catch(error => {
+                    showToast('网络错误: ' + error.message, 'danger');
+                });
+        });
+    }
+
+    function unbanUser(userId) {
+        showConfirm('确定要解封这个用户吗？', function () {
+            fetch(`/admin/api/users/${userId}/unban`, { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast('用户解封成功', 'success');
+                        setTimeout(() => location.reload(), 1000);
+                    } else {
+                        showToast('操作失败: ' + data.error, 'danger');
+                    }
+                })
+                .catch(error => {
+                    showToast('网络错误: ' + error.message, 'danger');
+                });
+        });
+    }
+
+    function viewUserDetails(userId) {
+        const modal = new bootstrap.Modal(document.getElementById('userDetailModal'));
+        modal.show();
+
+        // 获取用户详情
+        fetch(`/admin/api/user/${userId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const user = data.data;
+                    const userDetailHtml = `
+                    <div class="row">
+                        <div class="col-md-4 text-center mb-3">
+                            ${user.avatar ?
+                            `<img src="${user.avatar}" alt="头像" class="rounded-circle" style="width: 100px; height: 100px;">` :
+                            `<div class="rounded-circle bg-secondary mx-auto d-flex align-items-center justify-content-center" style="width: 100px; height: 100px;">
+                                    <i class="fas fa-user text-white fa-3x"></i>
+                                </div>`
+                        }
+                            <h5 class="mt-2">${user.nickname}</h5>
+                            <div class="mt-2">
+                                ${user.is_admin ?
+                            '<span class="badge bg-warning"><i class="fas fa-crown me-1"></i>管理员</span>' :
+                            '<span class="badge bg-info"><i class="fas fa-user me-1"></i>普通用户</span>'
+                        }
+                                ${user.is_banned ?
+                            '<span class="badge bg-danger ms-1">已封禁</span>' :
+                            '<span class="badge bg-success ms-1">正常</span>'
+                        }
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="row mb-2">
+                                <div class="col-sm-6"><strong>用户ID:</strong> ${user.id}</div>
+                                <div class="col-sm-6"><strong>学号/工号:</strong> ${user.username}</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-sm-6"><strong>昵称:</strong> ${user.nickname}</div>
+                                <div class="col-sm-6"><strong>院系:</strong> ${user.department || '未设置'}</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-sm-6"><strong>擅长运动:</strong> ${user.skilled_sport || '未设置'}</div>
+                                <div class="col-sm-6"><strong>水平等级:</strong> ${user.level || '未设置'}</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-sm-6"><strong>总运动时长:</strong> ${user.total_sport_duration} 分钟</div>
+                                <div class="col-sm-6"><strong>参与活动次数:</strong> ${user.total_activities} 次</div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-12"><strong>注册时间:</strong> ${user.created_at}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="d-flex gap-2 justify-content-end">
+                                ${user.is_banned ?
+                            `<button class="btn btn-success" onclick="unbanUser(${user.id}); bootstrap.Modal.getInstance(document.getElementById('userDetailModal')).hide();">
+                                        <i class="fas fa-unlock me-1"></i>解除封禁
+                                    </button>` :
+                            `<button class="btn btn-warning" onclick="banUser(${user.id}); bootstrap.Modal.getInstance(document.getElementById('userDetailModal')).hide();">
+                                        <i class="fas fa-ban me-1"></i>封禁用户
+                                    </button>`
+                        }
+                                ${!user.is_admin ?
+                            `<button class="btn btn-secondary" onclick="setAsAdmin(${user.id}); bootstrap.Modal.getInstance(document.getElementById('userDetailModal')).hide();">
+                                        <i class="fas fa-user-shield me-1"></i>设为管理员
+                                    </button>` :
+                            `<button class="btn btn-dark" onclick="setAsUser(${user.id}); bootstrap.Modal.getInstance(document.getElementById('userDetailModal')).hide();">
+                                        <i class="fas fa-user me-1"></i>设为普通用户
+                                    </button>`
+                        }
+                                <button class="btn btn-info" onclick="resetUserPassword(${user.id})">
+                                    <i class="fas fa-key me-1"></i>重置密码
+                                </button>
+                                <button class="btn btn-danger" onclick="deleteSingleUser(${user.id}, '${user.username}'); bootstrap.Modal.getInstance(document.getElementById('userDetailModal')).hide();">
+                                    <i class="fas fa-trash me-1"></i>删除用户
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                    document.getElementById('userDetailContent').innerHTML = userDetailHtml;
+                } else {
+                    document.getElementById('userDetailContent').innerHTML = `
+                    <div class="text-center text-danger">
+                        <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+                        <p>加载用户信息失败: ${data.error}</p>
+                    </div>
+                `;
+                }
+            })
+            .catch(error => {
+                document.getElementById('userDetailContent').innerHTML = `
+                <div class="text-center text-danger">
+                    <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+                    <p>网络错误: ${error.message}</p>
+                </div>
+            `;
+            });
+    }
+
+    function deleteSingleUser(userId, username) {
+        showConfirm(`确定要删除用户 "${username}" 吗？此操作不可恢复！`, function () {
+            fetch('/admin/api/users/delete', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ user_ids: [userId] })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast('用户删除成功', 'success');
+                        setTimeout(() => location.reload(), 1000);
+                    } else {
+                        showToast('删除失败: ' + data.error, 'danger');
+                    }
+                })
+                .catch(error => {
+                    showToast('删除失败: ' + error.message, 'danger');
+                });
+        });
+    }
+
+    // 搜索功能
+    document.getElementById('searchInput').addEventListener('input', function (e) {
+        const searchTerm = e.target.value.toLowerCase();
+        const rows = document.querySelectorAll('#usersTable tbody tr');
+
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(searchTerm) ? '' : 'none';
+        });
+    });
+
+    // 重置用户密码函数（示例）
+    function resetUserPassword(userId) {
+        showConfirm('确定要重置此用户的密码吗？重置后密码将恢复为：123456', function () {
+            fetch(`/admin/api/users/${userId}/reset-password`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast('密码重置成功', 'success');
+                    } else {
+                        showToast('重置失败: ' + data.error, 'danger');
+                    }
+                })
+                .catch(error => {
+                    showToast('网络错误: ' + error.message, 'danger');
+                });
+        });
+    }
+</script>
+{% endblock %}

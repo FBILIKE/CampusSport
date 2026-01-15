@@ -1,0 +1,43 @@
+<!-- pages/activityStatus/index.wxml -->
+<view class="container">
+  <view class="status-card">
+    <view class="status-icon {{status}}">
+      <text class="icon">{{status === 'approved' ? '✓' : status === 'rejected' ? '✗' : '⏳'}}</text>
+    </view>
+    
+    <text class="status-title">{{statusText}}</text>
+    <text class="status-desc">{{statusDesc}}</text>
+    
+    <view class="activity-info" wx:if="{{activity}}">
+      <view class="info-item">
+        <text class="label">活动标题：</text>
+        <text class="value">{{activity.title}}</text>
+      </view>
+      <view class="info-item">
+        <text class="label">运动类型：</text>
+        <text class="value">{{activity.sport_type}}</text>
+      </view>
+      <view class="info-item">
+        <text class="label">活动时间：</text>
+        <text class="value">{{activity.activity_time}}</text>
+      </view>
+      <view class="info-item">
+        <text class="label">活动地点：</text>
+        <text class="value">{{activity.location}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="action-buttons">
+    <button class="view-btn" bindtap="onViewActivity" wx:if="{{activity}}">查看活动详情</button>
+    <button class="create-btn" bindtap="onCreateAnother">创建新活动</button>
+    <button class="home-btn" bindtap="onBackHome">返回首页</button>
+  </view>
+
+  <view class="tips" wx:if="{{status === 'pending'}}">
+    <text class="tips-title">温馨提示</text>
+    <text class="tips-content">• 活动审核通常需要1-2小时</text>
+    <text class="tips-content">• 审核通过后系统会通知您</text>
+    <text class="tips-content">• 您可以在"我的活动"中查看审核状态</text>
+  </view>
+</view>

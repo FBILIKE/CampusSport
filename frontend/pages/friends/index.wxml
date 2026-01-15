@@ -1,0 +1,123 @@
+<view class="friends-page">
+  <!-- 顶部标签栏 -->
+  <view class="tabs">
+    <view 
+      class="tab {{currentTab === 'friends' ? 'active' : ''}}" 
+      data-tab="friends"
+      bindtap="onTabChange"
+    >
+      <text class="tab-text">我的好友</text>
+      <view class="tab-badge" wx:if="{{friendsList.length > 0}}">{{friendsList.length}}</view>
+    </view>
+    <view 
+      class="tab {{currentTab === 'requests' ? 'active' : ''}}" 
+      data-tab="requests"
+      bindtap="onTabChange"
+    >
+      <text class="tab-text">好友请求</text>
+      <view class="tab-badge" wx:if="{{receivedRequests.length > 0}}">{{receivedRequests.length}}</view>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-container" wx:if="{{isLoading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 好友列表 -->
+  <view class="content" wx:else>
+    <!-- 我的好友 -->
+    <view class="tab-content" wx:if="{{currentTab === 'friends'}}">
+      <view class="section-header">
+        <text class="section-title">我的好友</text>
+        <text class="section-count">{{friendsList.length}}人</text>
+      </view>
+
+      <view class="friends-list">
+        <view 
+          class="friend-item" 
+          wx:for="{{friendsList}}" 
+          wx:key="id"
+        >
+          <view class="avatar-container">
+            <image class="friend-avatar" src="{{item.avatar || '/images/default-avatar.png'}}" mode="aspectFill" />
+            <view class="online-dot" wx:if="{{item.is_online}}"></view>
+          </view>
+          <view class="friend-info" catchtap="onViewUserProfile" data-id="{{item.id}}" data-user="{{item}}">
+            <text class="friend-name">{{item.nickname || '未知用户'}}</text>
+            <text class="friend-department">{{item.department || '未知学院'}}</text>
+          </view>
+          <view class="friend-actions">
+            <view class="action-btn chat" catchtap="onStartChat" data-id="{{item.id}}" data-user="{{item}}">
+              <text class="action-text">发消息</text>
+            </view>
+            <view class="action-btn report" catchtap="onReportUser" data-id="{{item.id}}" data-user="{{item}}">
+              <text class="action-text">举报</text>
+            </view>
+            <view class="action-btn delete" catchtap="onDeleteFriend" data-id="{{item.id}}" data-name="{{item.nickname}}">
+              <text class="action-text">删除</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 空状态 -->
+        <view class="empty-state" wx:if="{{friendsList.length === 0}}">
+          <view class="empty-icon">👥</view>
+          <text class="empty-text">暂无好友</text>
+          <text class="empty-tip">快去添加好友吧</text>
+          <view class="empty-btn" catchtap="onAddFriend">添加好友</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 好友请求 -->
+    <view class="tab-content" wx:if="{{currentTab === 'requests'}}">
+      <view class="section-header">
+        <text class="section-title">好友请求</text>
+        <text class="section-count">{{receivedRequests.length}}个</text>
+      </view>
+
+      <view class="requests-list">
+        <view 
+          class="request-item" 
+          wx:for="{{receivedRequests}}" 
+          wx:key="id"
+        >
+          <view class="avatar-container">
+            <image class="request-avatar" src="{{item.sender_info.avatar || '/images/default-avatar.png'}}" mode="aspectFill" />
+            <view class="online-dot" wx:if="{{item.sender_info.is_online}}"></view>
+          </view>
+          <view class="request-info" catchtap="onViewUserProfile" data-id="{{item.sender_info.id}}" data-user="{{item.sender_info}}">
+            <text class="request-name">{{item.sender_info.nickname || '未知用户'}}</text>
+            <text class="request-department">{{item.sender_info.department || '未知学院'}}</text>
+            <text class="request-time">{{formatTime(item.created_at)}}</text>
+          </view>
+          <view class="request-actions">
+            <view class="action-btn accept" catchtap="onHandleRequest" data-id="{{item.id}}" data-action="accept">
+              <text class="action-text">接受</text>
+            </view>
+            <view class="action-btn reject" catchtap="onHandleRequest" data-id="{{item.id}}" data-action="reject">
+              <text class="action-text">拒绝</text>
+            </view>
+            <view class="action-btn report" catchtap="onReportUser" data-id="{{item.sender_info.id}}" data-user="{{item.sender_info}}">
+              <text class="action-text">举报</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 空状态 -->
+        <view class="empty-state" wx:if="{{receivedRequests.length === 0}}">
+          <view class="empty-icon">📨</view>
+          <text class="empty-text">暂无好友请求</text>
+          <text class="empty-tip">当有人向你发送好友请求时，会显示在这里</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 添加好友按钮 -->
+  <view class="floating-btn" catchtap="onAddFriend">
+    <text class="floating-icon">+</text>
+  </view>
+</view>

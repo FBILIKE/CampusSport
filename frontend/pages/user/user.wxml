@@ -1,0 +1,156 @@
+<!-- pages/user/user.wxml -->
+<view class="user-page">
+  <scroll-view class="scroll-container" scroll-y="true">
+    <!-- 用户信息卡片 -->
+    <view class="user-card">
+      <view class="user-avatar-section">
+        <view class="avatar-container" bindtap="onEditProfile">
+          <image 
+            class="user-avatar" 
+            src="{{userInfo.avatar || '/images/default-avatar.png'}}" 
+            mode="aspectFill"
+            binderror="onImageError"
+          ></image>
+          <view class="avatar-edit-mask">
+            <text class="edit-text">编辑</text>
+          </view>
+        </view>
+        <view class="user-basic-info">
+          <!-- 昵称和编辑按钮 -->
+          <view class="name-section">
+            <text class="user-nickname">{{userInfo.nickname || '未设置昵称'}}</text>
+            <text class="edit-profile-btn" bindtap="onEditProfile">编辑资料</text>
+          </view>
+          
+          <!-- 信息标签网格 -->
+          <view class="info-grid">
+            <view class="info-row">
+              <!-- 学号 -->
+              <view class="info-item username">
+                <text class="info-icon">🎓</text>
+                <text class="info-text">学号：{{userInfo.username || '未设置'}}</text>
+              </view>
+              
+              <!-- 运动等级 -->
+              <view class="info-item level">
+                <text class="info-icon">⭐</text>
+                <text class="info-text">{{displayLevel}}</text>
+              </view>
+            </view>
+            
+            <view class="info-row">
+              <!-- 学院 -->
+              <view class="info-item department">
+                <text class="info-icon">🏫</text>
+                <text class="info-text">{{userInfo.department || '未设置学院'}}</text>
+              </view>
+              
+              <!-- 擅长运动 -->
+              <view class="info-item sport" wx:if="{{userInfo.skilled_sport}}">
+                <text class="info-icon">🎯</text>
+                <text class="info-text">{{userInfo.skilled_sport}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 统计数据 -->
+      <view class="user-stats">
+        <view class="stat-item">
+          <text class="stat-number">{{stats.totalActivities || 0}}</text>
+          <text class="stat-label">参与活动</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-number">{{stats.totalDuration || 0}}</text>
+          <text class="stat-label">运动时长</text>
+          <text class="stat-unit">(分钟)</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-number">{{stats.createdActivities || 0}}</text>
+          <text class="stat-label">创建活动</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 其他部分保持不变 -->
+    <!-- 最近参与的活动 -->
+    <view class="section" wx:if="{{recentActivities.length > 0}}">
+      <view class="section-header">
+        <text class="section-title">最近参与的活动</text>
+        <text class="section-more" bindtap="onViewinActivity">查看全部 ></text>
+      </view>
+      <scroll-view class="activities-scroll" scroll-x="true">
+        <view class="activities-horizontal">
+          <view 
+            class="activity-item" 
+            wx:for="{{recentActivities}}" 
+            wx:key="id"
+            bindtap="onViewActivityDetail"
+            data-id="{{item.id}}"
+          >
+            <view class="activity-type">{{item.sport_type}}</view>
+            <text class="activity-title">{{item.title}}</text>
+            <text class="activity-time">{{item.activity_time}}</text>
+            <text class="activity-location">📍 {{item.location}}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 功能菜单 -->
+    <view class="menu-section">
+      <view class="section-header">
+        <text class="section-title">功能菜单</text>
+      </view>
+      
+      <view class="menu-grid">
+        <view class="menu-item" bindtap="onViewMyActivities">
+          <view class="menu-icon">📋</view>
+          <text class="menu-text">我的活动</text>
+        </view>
+        
+        <view class="menu-item" bindtap="onManageFriends">
+          <view class="menu-icon">👥</view>
+          <text class="menu-text">好友管理</text>
+        </view>
+        
+        <view class="menu-item" bindtap="onAddSportRecord">
+          <view class="menu-icon">➕</view>
+          <text class="menu-text">添加记录</text>
+        </view>
+        
+        <view class="menu-item" bindtap="onViewSportRecords">
+          <view class="menu-icon">📊</view>
+          <text class="menu-text">运动记录</text>
+        </view>
+
+        <view class="menu-item" bindtap="onViewRankings">
+          <view class="menu-icon">🏆</view>
+          <text class="menu-text">排行榜</text>
+        </view>
+        <!-- 新增举报中心入口 -->
+        <view class="menu-item" bindtap="onReportCenter">
+          <view class="menu-icon">🚨</view>
+          <text class="menu-text">我的举报记录</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 退出登录 -->
+    <view class="logout-section">
+      <button class="logout-btn" bindtap="onLogout">退出登录</button>
+    </view>
+
+    <!-- 空状态提示 -->
+    <view class="empty-state" wx:if="{{recentActivities.length === 0}}">
+      <text class="empty-icon">🏃‍♂️</text>
+      <text class="empty-text">暂无活动记录</text>
+      <text class="empty-tip">快去参与活动或添加运动记录吧！</text>
+      <view class="empty-actions">
+        <button class="empty-btn primary" bindtap="onAddSportRecord">添加运动记录</button>
+        <button class="empty-btn secondary" bindtap="onViewMyActivities">查看活动</button>
+      </view>
+    </view>
+  </scroll-view>
+</view>

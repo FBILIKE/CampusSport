@@ -1,0 +1,344 @@
+{% extends "layout.html" %}
+{% block title %}个人信息管理{% endblock %}
+{% block page_title %}个人信息管理{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <div class="row">
+        <!-- 个人信息 -->
+        <div class="col-md-8">
+            <div class="content-card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-user-cog text-primary me-2"></i>基本信息
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form id="profileForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">用户名</label>
+                                    <input type="text" class="form-control" id="username"
+                                        value="{{ admin_info.username }}" readonly>
+                                    <div class="form-text">用户名不可修改</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">昵称</label>
+                                    <input type="text" class="form-control" id="nickname"
+                                        value="{{ admin_info.nickname }}">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">部门</label>
+                                    <input type="text" class="form-control" id="department"
+                                        value="{{ admin_info.department }}">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">擅长运动</label>
+                                    <select class="form-select" id="skilled_sport">
+                                        <option value="">请选择擅长运动</option>
+                                        <option value="篮球" {% if admin_info.skilled_sport=='篮球' %}selected{% endif %}>篮球
+                                        </option>
+                                        <option value="足球" {% if admin_info.skilled_sport=='足球' %}selected{% endif %}>足球
+                                        </option>
+                                        <option value="羽毛球" {% if admin_info.skilled_sport=='羽毛球' %}selected{% endif %}>
+                                            羽毛球</option>
+                                        <option value="乒乓球" {% if admin_info.skilled_sport=='乒乓球' %}selected{% endif %}>
+                                            乒乓球</option>
+                                        <option value="网球" {% if admin_info.skilled_sport=='网球' %}selected{% endif %}>网球
+                                        </option>
+                                        <option value="游泳" {% if admin_info.skilled_sport=='游泳' %}selected{% endif %}>游泳
+                                        </option>
+                                        <option value="跑步" {% if admin_info.skilled_sport=='跑步' %}selected{% endif %}>跑步
+                                        </option>
+                                        <option value="健身" {% if admin_info.skilled_sport=='健身' %}selected{% endif %}>健身
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">水平等级</label>
+                                    <select class="form-select" id="level">
+                                        <option value="beginner" {% if admin_info.level=='beginner' %}selected{% endif
+                                            %}>初级</option>
+                                        <option value="intermediate" {% if admin_info.level=='intermediate' %}selected{%
+                                            endif %}>中级</option>
+                                        <option value="advanced" {% if admin_info.level=='advanced' %}selected{% endif
+                                            %}>高级</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">创建时间</label>
+                                    <input type="text" class="form-control" value="{{ admin_info.created_at }}"
+                                        readonly>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-secondary" onclick="resetForm()">重置</button>
+                            <button type="submit" class="btn btn-primary">保存修改</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 安全设置和统计信息 -->
+        <div class="col-md-4">
+            <div class="content-card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-shield-alt text-warning me-2"></i>安全设置
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form id="passwordForm">
+                        <div class="mb-3">
+                            <label class="form-label">当前密码</label>
+                            <input type="password" class="form-control" id="currentPassword" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">新密码</label>
+                            <input type="password" class="form-control" id="newPassword" required>
+                            <div class="form-text">密码长度至少6位</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">确认新密码</label>
+                            <input type="password" class="form-control" id="confirmPassword" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-warning w-100">修改密码</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 运动统计 -->
+            <div class="content-card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-bar text-info me-2"></i>运动统计
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <strong>总运动时长:</strong>
+                            <span class="text-primary">{{ admin_info.total_sport_duration }} 分钟</span>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <strong>参与活动次数:</strong>
+                            <span class="text-success">{{ admin_info.total_activities }} 次</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="d-flex justify-content-between">
+                            <strong>擅长运动:</strong>
+                            <span class="text-warning">{{ admin_info.skilled_sport }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 账号状态 -->
+            <div class="content-card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle text-success me-2"></i>账号状态
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>状态:</strong>
+                        <span class="badge bg-success ms-2">正常</span>
+                    </div>
+                    <div class="mb-3">
+                        <strong>权限:</strong>
+                        <span class="badge bg-primary ms-2">超级管理员</span>
+                    </div>
+                    <div>
+                        <strong>水平等级:</strong>
+                        <span class="badge 
+                            {% if admin_info.level == 'beginner' %}bg-secondary
+                            {% elif admin_info.level == 'intermediate' %}bg-info
+                            {% else %}bg-warning
+                            {% endif %} ms-2">
+                            {% if admin_info.level == 'beginner' %}初级
+                            {% elif admin_info.level == 'intermediate' %}中级
+                            {% else %}高级
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // 页面加载调试
+    console.log('管理员个人信息页面加载成功');
+    console.log('管理员信息:', {{ admin_info| tojson }});
+
+    // 保存个人信息
+    $('#profileForm').on('submit', function (e) {
+        e.preventDefault();
+        console.log('提交个人信息表单');
+
+        const formData = {
+            nickname: $('#nickname').val(),
+            department: $('#department').val(),
+            skilled_sport: $('#skilled_sport').val(),
+            level: $('#level').val()
+        };
+
+        console.log('表单数据:', formData);
+
+        const submitBtn = $(this).find('button[type="submit"]');
+        const originalText = submitBtn.html();
+
+        submitBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-2"></i>保存中...');
+
+        fetch('/admin/api/profile', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+        })
+            .then(response => {
+                console.log('更新响应状态:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('更新响应数据:', data);
+                if (data.success) {
+                    showToast('保存成功！', 'success');
+                    // 3秒后刷新页面
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1000);
+                } else {
+                    showToast('保存失败: ' + data.error, 'danger');
+                }
+            })
+            .catch(error => {
+                console.error('保存错误:', error);
+                showToast('网络错误，请重试', 'danger');
+            })
+            .finally(() => {
+                submitBtn.prop('disabled', false).html(originalText);
+            });
+    });
+
+    // 修改密码
+    $('#passwordForm').on('submit', function (e) {
+        e.preventDefault();
+
+        const formData = {
+            current_password: $('#currentPassword').val(),
+            new_password: $('#newPassword').val(),
+            confirm_password: $('#confirmPassword').val()
+        };
+
+        const submitBtn = $(this).find('button[type="submit"]');
+        const originalText = submitBtn.html();
+
+        // 基本验证
+        if (formData.new_password.length < 6) {
+            showToast('新密码长度不能少于6位', 'warning');
+            return;
+        }
+
+        if (formData.new_password !== formData.confirm_password) {
+            showToast('两次输入的密码不一致', 'warning');
+            return;
+        }
+
+        submitBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-2"></i>修改中...');
+
+        fetch('/admin/api/change-password', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('密码修改成功', 'success');
+                    $('#passwordForm')[0].reset();
+                } else {
+                    showToast('修改失败: ' + data.error, 'danger');
+                }
+            })
+            .catch(error => {
+                console.error('密码修改错误:', error);
+                showToast('网络错误，请重试', 'danger');
+            })
+            .finally(() => {
+                submitBtn.prop('disabled', false).html(originalText);
+            });
+    });
+
+    // 重置表单
+    function resetForm() {
+        $('#nickname').val('{{ admin_info.nickname }}');
+        $('#department').val('{{ admin_info.department }}');
+        $('#skilled_sport').val('{{ admin_info.skilled_sport }}');
+        $('#level').val('{{ admin_info.level }}');
+        showToast('表单已重置', 'info');
+    }
+
+    // 调试按钮
+    function debugInfo() {
+        console.log('当前表单值:', {
+            nickname: $('#nickname').val(),
+            department: $('#department').val(),
+            skilled_sport: $('#skilled_sport').val(),
+            level: $('#level').val()
+        });
+
+        // 测试API连接
+        fetch('/admin/api/profile')
+            .then(response => response.json())
+            .then(data => {
+                console.log('API测试结果:', data);
+                showToast('API连接正常', 'success');
+            })
+            .catch(error => {
+                console.error('API测试失败:', error);
+                showToast('API连接失败', 'danger');
+            });
+    }
+</script>
+
+<!-- 调试按钮 -->
+<div class="mt-3 text-center">
+    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="debugInfo()">
+        <i class="fas fa-bug me-1"></i>调试信息
+    </button>
+</div>
+{% endblock %}

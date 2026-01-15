@@ -1,0 +1,201 @@
+/* pages/notifications/index.wxss */
+.container {
+  min-height: 100vh;
+  background-color: #f8f9fa;
+}
+
+.page-header {
+  background: white;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #e5e5e5;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.back-btn {
+  font-size: 36rpx;
+  color: #333;
+  padding: 10rpx;
+}
+
+.page-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.notifications-count {
+  font-size: 26rpx;
+  color: #666;
+}
+
+/* 加载状态 */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 200rpx 40rpx;
+}
+
+.loading-spinner {
+  width: 60rpx;
+  height: 60rpx;
+  border: 4rpx solid #f3f3f3;
+  border-top: 4rpx solid #007AFF;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20rpx;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #666;
+}
+
+/* 提醒列表 */
+.notifications-scroll {
+  height: calc(100vh - 120rpx);
+}
+
+.notifications-list {
+  padding: 20rpx;
+}
+
+.notification-item {
+  background: white;
+  border-radius: 12rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  display: flex;
+  align-items: flex-start;
+  box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.08);
+  border-left: 6rpx solid #007AFF;
+}
+
+.notification-item.read {
+  border-left-color: #ccc;
+  opacity: 0.8;
+}
+
+.notification-icon {
+  font-size: 40rpx;
+  margin-right: 20rpx;
+  margin-top: 4rpx;
+}
+
+.notification-content {
+  flex: 1;
+}
+
+.notification-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 12rpx;
+}
+
+.notification-text {
+  font-size: 28rpx;
+  color: #666;
+  margin-bottom: 16rpx;
+  line-height: 1.4;
+}
+
+.sport-type {
+  color: #007AFF;
+  font-weight: 600;
+}
+
+.notification-details {
+  background: #f8f9fa;
+  padding: 20rpx;
+  border-radius: 8rpx;
+  margin-bottom: 16rpx;
+  border: 1rpx solid #e9ecef;
+}
+
+.activity-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.activity-time, .activity-location {
+  font-size: 26rpx;
+  color: #666;
+  display: block;
+  margin-bottom: 4rpx;
+}
+
+.notification-time {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.notification-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+  margin-left: 20rpx;
+}
+
+.view-btn, .mark-read-btn {
+  font-size: 24rpx;
+  padding: 16rpx 20rpx;
+  border-radius: 8rpx;
+  border: none;
+  min-width: 120rpx;
+}
+
+.view-btn {
+  background: #007AFF;
+  color: white;
+}
+
+.mark-read-btn {
+  background: #6c757d;
+  color: white;
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 200rpx 40rpx;
+}
+
+.empty-icon {
+  font-size: 80rpx;
+  margin-bottom: 24rpx;
+  display: block;
+  color: #ccc;
+}
+
+.empty-text {
+  font-size: 32rpx;
+  margin-bottom: 12rpx;
+  display: block;
+  color: #666;
+  font-weight: 500;
+}
+
+.empty-tip {
+  font-size: 28rpx;
+  display: block;
+  color: #999;
+  line-height: 1.4;
+}

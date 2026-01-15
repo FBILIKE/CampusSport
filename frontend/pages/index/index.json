@@ -1,0 +1,18 @@
+{
+  "pages":[
+    "pages/index/index",
+    "pages/login/login"
+  ],
+  "window": {
+    "usingComponents": {},
+    "navigationBarTitleText": "校园运动",
+    "navigationBarBackgroundColor": "#667eea", 
+    "navigationBarTextStyle": "white",
+    "enablePullDownRefresh": true,
+    "backgroundColor": "#f5f5f5",
+    "backgroundTextStyle": "dark",
+    "disableScroll": false
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

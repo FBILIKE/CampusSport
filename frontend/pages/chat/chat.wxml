@@ -1,0 +1,123 @@
+<!-- pages/chat/chat.wxml -->
+<view class="chat-page">
+  <!-- 顶部栏 -->
+  <view class="header">
+    <view class="header-back" bindtap="goBack">‹</view>
+    <view class="header-info">
+      <text class="header-name">{{friendInfo.nickname || '未知用户'}}</text>
+      <text class="header-department" wx:if="{{friendInfo.department}}">{{friendInfo.department}}</text>
+    </view>
+    <view class="header-actions">
+      <view class="action-btn" bindtap="showConversationMenu">⋮</view>
+    </view>
+  </view>
+
+  <!-- 聊天区域 - 外层滚动容器 -->
+  <view class="chat-container">
+    <scroll-view 
+      class="chat-area" 
+      scroll-y 
+      scroll-top="{{scrollTop}}" 
+      scroll-with-animation
+      bindscroll="onScroll"
+      bindscrolltoupper="onScrollToUpper"
+      bindscrolltolower="onScrollToLower"
+    >
+      <view class="messages">
+        <!-- 加载更多提示 -->
+        <view class="load-more" wx:if="{{loadingMore}}">
+          <text>加载更多消息...</text>
+        </view>
+
+        <!-- 消息列表 -->
+        <view class="message-item" wx:for="{{messages}}" wx:key="id">
+          <!-- 时间分隔 -->
+          <view class="time-divider" wx:if="{{showTimeDivider(index)}}">
+            <text>{{formatTime(item.created_at)}}</text>
+          </view>
+
+          <!-- 系统消息 -->
+          <view class="system-message" wx:if="{{item.message_type === 'system'}}">
+            <text class="system-content">{{item.content}}</text>
+          </view>
+
+          <!-- 我的消息（右边） -->
+          <view class="message-row my-message" wx:elif="{{item.isMyMessage}}">
+            <view class="message-bubble">
+              <text class="message-content">{{item.content}}</text>
+              <view class="message-status">
+                <text class="time">{{formatShortTime(item.created_at)}}</text>
+                <text class="read-status" wx:if="{{item.is_read}}">已读</text>
+                <text class="status {{item.sendStatus}}" wx:if="{{item.sendStatus !== 'sent'}}">
+                  {{item.sendStatus === 'sending' ? '发送中' : '!'}}
+                </text>
+              </view>
+            </view>
+            <image 
+              class="avatar" 
+              src="{{myInfo.avatar}}" 
+              mode="aspectFill"
+              binderror="onAvatarError"
+              data-type="my"
+            ></image>
+          </view>
+
+          <!-- 对方消息（左边） -->
+          <view class="message-row other-message" wx:else>
+            <image 
+              class="avatar" 
+              src="{{friendInfo.avatar}}" 
+              mode="aspectFill"
+              binderror="onAvatarError"
+              data-type="friend"
+            ></image>
+            <view class="message-bubble">
+              <text class="message-content">{{item.content}}</text>
+              <view class="message-status">
+                <text class="time">{{formatShortTime(item.created_at)}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 空状态 -->
+        <view class="empty-state" wx:if="{{messages.length === 0 && !loading}}">
+          <text class="empty-icon">💬</text>
+          <text class="empty-text">暂无聊天记录</text>
+          <text class="empty-tip">开始一段新的对话吧！</text>
+        </view>
+
+        <!-- 初始加载中 -->
+        <view class="loading-state" wx:if="{{loading && messages.length === 0}}">
+          <text>加载中...</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 滚动到底部按钮 -->
+    <view class="scroll-to-bottom {{showScrollToBottom ? 'show' : ''}}" bindtap="scrollToBottom">
+      <text>↓</text>
+    </view>
+  </view>
+
+  <!-- 输入区域 -->
+  <view class="input-area">
+    <input 
+      class="input-field" 
+      placeholder="输入消息..." 
+      value="{{inputText}}"
+      bindinput="onInput"
+      bindconfirm="sendMessage"
+    />
+    <button class="send-btn" bindtap="sendMessage" disabled="{{!inputText.trim()}}">发送</button>
+  </view>
+
+  <!-- 对话菜单 -->
+  <view class="conversation-menu {{showMenu ? 'show' : ''}}" wx:if="{{showMenu}}" catchtap="hideMenu">
+    <view class="menu-content" catchtap="stopPropagation">
+      <view class="menu-item" bindtap="clearConversation">清空聊天记录</view>
+      <view class="menu-item" bindtap="deleteConversation">删除对话</view>
+      <view class="menu-item cancel" bindtap="hideMenu">取消</view>
+    </view>
+  </view>
+</view>

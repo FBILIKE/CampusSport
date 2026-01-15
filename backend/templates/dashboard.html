@@ -1,0 +1,152 @@
+{% extends "layout.html" %}
+{% block title %}管理系统{% endblock %}
+{% block page_title %}校园运动小程序管理后台{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <!-- 统计卡片 -->
+    <div class="row">
+        <div class="col-md-3">
+            <div class="stats-card primary">
+                <i class="fas fa-users fa-2x"></i>
+                <div class="stats-number">{{ total_users }}</div>
+                <div>总用户数</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card success">
+                <i class="fas fa-calendar-alt fa-2x"></i>
+                <div class="stats-number">{{ total_activities }}</div>
+                <div>总活动数</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card warning">
+                <i class="fas fa-clock fa-2x"></i>
+                <div class="stats-number">{{ pending_activities }}</div>
+                <div>待审核活动</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card danger">
+                <i class="fas fa-flag fa-2x"></i>
+                <div class="stats-number">{{ pending_reports }}</div>
+                <div>待处理举报</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- 最近活动 -->
+        <div class="col-md-8">
+            <div class="content-card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-history text-primary me-2"></i>最近活动
+                    </h5>
+                    <a href="/admin/activities" class="btn btn-sm btn-outline-primary">查看全部</a>
+                </div>
+                <div class="card-body">
+                    {% if recent_activities %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>活动标题</th>
+                                    <th>运动类型</th>
+                                    <th>时间</th>
+                                    <th>状态</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for activity in recent_activities %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ activity.title }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ activity.location }}</small>
+                                    </td>
+                                    <td>{{ activity.sport_type }}</td>
+                                    <td>
+                                        {% if activity.activity_time %}
+                                            {{ activity.activity_time.strftime('%m-%d %H:%M') }}
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="status-badge status-{{ activity.status }}">
+                                            {% if activity.status == 'pending' %}待审核
+                                            {% elif activity.status == 'approved' %}已通过
+                                            {% elif activity.status == 'rejected' %}已拒绝
+                                            {% elif activity.status == 'ended' %}已结束
+                                            {% else %}{{ activity.status }}{% endif %}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-inbox fa-2x mb-2"></i>
+                        <br>暂无活动数据
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- 快捷操作 -->
+        <div class="col-md-4">
+            <div class="content-card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-rocket text-warning me-2"></i>快捷操作
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="/admin/activities" class="btn btn-outline-primary text-start">
+                            <i class="fas fa-tasks me-2"></i>审核活动
+                        </a>
+                        <a href="/admin/reports" class="btn btn-outline-warning text-start">
+                            <i class="fas fa-flag me-2"></i>处理举报
+                        </a>
+                        <a href="/admin/users" class="btn btn-outline-success text-start">
+                            <i class="fas fa-user-cog me-2"></i>用户管理
+                        </a>
+                        <a href="/admin/announcements" class="btn btn-outline-info text-start">
+                            <i class="fas fa-bullhorn me-2"></i>发布公告
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 系统信息 -->
+            <div class="content-card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle text-info me-2"></i>系统信息
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <small class="text-muted">服务器时间</small>
+                        <div class="fw-bold">{{ now }}</div>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted">待处理事项</small>
+                        <div class="fw-bold text-warning">{{ pending_activities + pending_reports }} 项</div>
+                    </div>
+                    <div>
+                        <small class="text-muted">系统状态</small>
+                        <div>
+                            <span class="badge bg-success">运行正常</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

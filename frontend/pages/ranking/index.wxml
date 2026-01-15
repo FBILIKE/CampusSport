@@ -1,0 +1,98 @@
+<!-- pages/ranking/index.wxml -->
+<view class="ranking-page">
+  <!-- 顶部标签栏 -->
+  <view class="tabs">
+    <view 
+      class="tab {{currentTab === 'duration' ? 'active' : ''}}" 
+      data-tab="duration"
+      bindtap="onTabChange"
+    >
+      <text class="tab-text">运动时长</text>
+    </view>
+    <view 
+      class="tab {{currentTab === 'activities' ? 'active' : ''}}" 
+      data-tab="activities"
+      bindtap="onTabChange"
+    >
+      <text class="tab-text">活动次数</text>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-container" wx:if="{{isLoading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
+
+  <!-- 内容区域 -->
+  <view class="content" wx:else>
+    <!-- 我的排名 -->
+    <view class="my-rank-section" wx:if="{{myRank}}">
+      <view class="section-header">
+        <text class="section-title">我的排名</text>
+        <text class="section-count">第{{myRank.rank}}名</text>
+      </view>
+      
+      <view class="my-rank-card">
+        <view class="avatar-container">
+          <image class="rank-avatar" src="{{myRank.avatar || '/images/default-avatar.png'}}" mode="aspectFill" />
+          <view class="rank-badge">{{myRank.rank}}</view>
+        </view>
+        <view class="rank-info">
+          <text class="rank-name">{{myRank.nickname || '未知用户'}}</text>
+          <text class="rank-department">{{myRank.department || '未知学院'}}</text>
+        </view>
+        <view class="rank-stats">
+          <text class="stats-value">{{currentTab === 'duration' ? myRank.total_sport_duration + '分钟' : myRank.total_activities + '次'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 排行榜列表 -->
+    <view class="ranking-section">
+      <view class="section-header">
+        <text class="section-title">运动排行榜</text>
+        <text class="section-count">{{currentRankings.length}}人</text>
+      </view>
+
+      <view class="ranking-list">
+        <view 
+          class="ranking-item" 
+          wx:for="{{currentRankings}}" 
+          wx:key="id"
+          wx:if="{{!item.isMe}}"
+        >
+          <view class="rank-number {{item.rank <= 3 ? 'top' : ''}}">
+            <text class="rank-text">{{item.rank}}</text>
+          </view>
+          <view class="avatar-container">
+            <image class="rank-avatar" src="{{item.avatar || '/images/default-avatar.png'}}" mode="aspectFill" />
+            <view class="online-dot" wx:if="{{item.is_online}}"></view>
+          </view>
+          <view class="rank-info" catchtap="onViewUserProfile" data-id="{{item.id}}" data-user="{{item}}">
+            <text class="rank-name">{{item.nickname || '未知用户'}}</text>
+            <text class="rank-department">{{item.department || '未知学院'}}</text>
+          </view>
+          <view class="rank-stats">
+            <text class="stats-value">{{currentTab === 'duration' ? item.total_sport_duration + '分钟' : item.total_activities + '次'}}</text>
+          </view>
+          <view class="medal" wx:if="{{item.rank <= 3}}">
+            <text class="medal-icon">{{item.rank === 1 ? '🥇' : item.rank === 2 ? '🥈' : '🥉'}}</text>
+          </view>
+        </view>
+
+        <!-- 空状态 -->
+        <view class="empty-state" wx:if="{{currentRankings.length === 0}}">
+          <view class="empty-icon">📊</view>
+          <text class="empty-text">暂无排行数据</text>
+          <text class="empty-tip">快去参与运动吧！</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 刷新按钮 -->
+  <view class="floating-btn" catchtap="onRefresh">
+    <text class="floating-icon">↻</text>
+  </view>
+</view>

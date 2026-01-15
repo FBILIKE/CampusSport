@@ -1,0 +1,337 @@
+/* pages/friends/index.wxss */
+.friends-page {
+  min-height: 100vh;
+  background: #f8f9fa;
+}
+
+/* 标签栏样式 */
+.tabs {
+  display: flex;
+  background: white;
+  border-bottom: 1rpx solid #e9ecef;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 30rpx 0;
+  position: relative;
+  font-size: 30rpx;
+  color: #8e8e93;
+  transition: all 0.3s ease;
+}
+
+.tab.active {
+  color: #007AFF;
+  font-weight: 500;
+}
+
+.tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60rpx;
+  height: 4rpx;
+  background: #007AFF;
+  border-radius: 2rpx;
+}
+
+.tab-badge {
+  position: absolute;
+  top: 20rpx;
+  right: 60rpx;
+  background: #ff3b30;
+  color: white;
+  font-size: 20rpx;
+  padding: 4rpx 10rpx;
+  border-radius: 20rpx;
+  min-width: 28rpx;
+  text-align: center;
+  font-weight: 500;
+}
+
+/* 加载状态 */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 200rpx 0;
+  background: white;
+}
+
+.loading-spinner {
+  width: 60rpx;
+  height: 60rpx;
+  border: 4rpx solid #f1f3f4;
+  border-top: 4rpx solid #007AFF;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20rpx;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #8e8e93;
+}
+
+/* 内容区域 */
+.content {
+  padding: 30rpx;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30rpx;
+  padding: 0 10rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.section-count {
+  font-size: 26rpx;
+  color: #8e8e93;
+}
+
+/* 列表样式 */
+.friends-list, .requests-list {
+  background: white;
+  border-radius: 16rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.friend-item, .request-item {
+  display: flex;
+  align-items: center;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #f1f1f1;
+  transition: all 0.2s ease;
+}
+
+.friend-item:active, .request-item:active {
+  background: #f8f9fa;
+}
+
+.friend-item:last-child, .request-item:last-child {
+  border-bottom: none;
+}
+
+/* 头像区域 */
+.avatar-container {
+  position: relative;
+  margin-right: 24rpx;
+}
+
+.friend-avatar, .request-avatar {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 16rpx;
+  background: #f1f3f4;
+}
+
+.online-dot {
+  position: absolute;
+  bottom: 4rpx;
+  right: 4rpx;
+  width: 20rpx;
+  height: 20rpx;
+  background: #4cd964;
+  border: 3rpx solid white;
+  border-radius: 50%;
+}
+
+/* 信息区域 */
+.friend-info, .request-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.friend-name, .request-name {
+  font-size: 32rpx;
+  font-weight: 500;
+  color: #1a1a1a;
+  display: block;
+  margin-bottom: 8rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.friend-department, .request-department {
+  font-size: 26rpx;
+  color: #8e8e93;
+  display: block;
+  margin-bottom: 4rpx;
+}
+
+.request-time {
+  font-size: 24rpx;
+  color: #c7c7cc;
+}
+
+/* 操作按钮 */
+.friend-actions, .request-actions {
+  display: flex;
+  gap: 12rpx;
+}
+
+.action-btn {
+  padding: 14rpx 20rpx;
+  border-radius: 8rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 70rpx;
+}
+
+.action-btn:active {
+  transform: scale(0.95);
+}
+
+.action-btn.chat {
+  background: #007AFF;
+  color: white;
+}
+
+.action-btn.report {
+  background: #ff9500;
+  color: white;
+}
+
+.action-btn.delete {
+  background: #ff3b30;
+  color: white;
+}
+
+.action-btn.accept {
+  background: #34c759;
+  color: white;
+}
+
+.action-btn.reject {
+  background: #ff3b30;
+  color: white;
+}
+
+.action-text {
+  font-size: 22rpx;
+  font-weight: 500;
+}
+
+/* 空状态样式 */
+.empty-state {
+  text-align: center;
+  padding: 120rpx 40rpx;
+  background: white;
+  border-radius: 16rpx;
+}
+
+.empty-icon {
+  font-size: 100rpx;
+  display: block;
+  margin-bottom: 30rpx;
+  opacity: 0.5;
+}
+
+.empty-text {
+  font-size: 32rpx;
+  color: #1a1a1a;
+  display: block;
+  margin-bottom: 16rpx;
+  font-weight: 500;
+}
+
+.empty-tip {
+  font-size: 26rpx;
+  color: #8e8e93;
+  display: block;
+  margin-bottom: 40rpx;
+  line-height: 1.4;
+}
+
+.empty-btn {
+  background: #007AFF;
+  color: white;
+  border-radius: 50rpx;
+  padding: 20rpx 60rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  display: inline-block;
+  transition: all 0.2s ease;
+}
+
+.empty-btn:active {
+  background: #0056cc;
+  transform: scale(0.98);
+}
+
+/* 悬浮按钮 */
+.floating-btn {
+  position: fixed;
+  right: 40rpx;
+  bottom: 120rpx;
+  width: 120rpx;
+  height: 120rpx;
+  background: #007AFF;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 32rpx rgba(0, 122, 255, 0.3);
+  transition: all 0.3s ease;
+  z-index: 1000;
+}
+
+.floating-btn:active {
+  background: #0056cc;
+  transform: scale(0.95);
+}
+
+.floating-icon {
+  font-size: 48rpx;
+  color: white;
+  font-weight: 300;
+}
+
+/* 动画效果 */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.friend-item, .request-item {
+  animation: fadeIn 0.3s ease forwards;
+}
+
+/* 滚动条隐藏 */
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  color: transparent;
+}

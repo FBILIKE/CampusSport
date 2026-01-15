@@ -1,0 +1,40 @@
+<view class="container">
+
+  <!-- 加载状态 -->
+  <view wx:if="{{isLoading}}" class="loading-state">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">检查提醒中...</text>
+  </view>
+
+  <!-- 提醒列表 -->
+  <scroll-view wx:elif="{{notifications.length > 0}}" class="notifications-scroll" scroll-y="true" refresher-enabled="true" bindrefresherrefresh="onPullDownRefresh">
+    <view class="notifications-list">
+      <view wx:for="{{notifications}}" wx:key="id" class="notification-item {{item.is_read ? 'read' : 'unread'}}">
+        <view class="notification-icon">🎯</view>
+        <view class="notification-content">
+          <view class="notification-title">匹配的活动提醒</view>
+          <view class="notification-text">
+            您擅长的运动 <text class="sport-type">{{item.sport_type}}</text> 有新活动发布
+          </view>
+          <view class="notification-details">
+            <text class="activity-title">{{item.activity_title}}</text>
+            <text class="activity-time">{{formatTime(item.activity_time)}}</text>
+            <text class="activity-location">{{item.activity_location || '地点待定'}}</text>
+          </view>
+          <view class="notification-time">{{formatRelativeTime(item.created_at)}}</view>
+        </view>
+        <view class="notification-actions">
+          <button class="view-btn" bindtap="onViewActivity" data-activity-id="{{item.activity_id}}" data-notification-id="{{item.id}}">查看</button>
+          <button wx:if="{{!item.is_read}}" class="mark-read-btn" bindtap="onMarkAsRead" data-notification-id="{{item.id}}">标记已读</button>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 空状态 -->
+  <view wx:elif="{{!isLoading}}" class="empty-state">
+    <text class="empty-icon">🔔</text>
+    <text class="empty-text">暂无最新活动提醒</text>
+    <text class="empty-tip">当有您擅长的运动发布新活动时，会在这里提醒您</text>
+  </view>
+</view>

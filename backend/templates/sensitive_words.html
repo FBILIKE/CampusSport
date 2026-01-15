@@ -1,0 +1,359 @@
+{% extends "layout.html" %}
+{% block title %}敏感词管理{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="fas fa-shield-alt text-primary me-2"></i>敏感词管理
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <button class="btn btn-primary" onclick="showAddWordModal()">
+            <i class="fas fa-plus me-1"></i>添加敏感词
+        </button>
+    </div>
+</div>
+
+<!-- 敏感词列表 -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-list me-2"></i>敏感词列表
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>敏感词</th>
+                        <th>级别</th>
+                        <th>替换词</th>
+                        <th>状态</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="wordsTable">
+                    <tr>
+                        <td colspan="7" class="text-center py-4">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">加载中...</span>
+                            </div>
+                            <p class="mt-2 text-muted">正在加载敏感词数据...</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 添加/编辑敏感词模态框 -->
+<div class="modal fade" id="wordModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="wordModalTitle">添加敏感词</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="wordForm">
+                    <input type="hidden" id="wordId">
+                    <div class="mb-3">
+                        <label class="form-label">敏感词</label>
+                        <input type="text" class="form-control" id="wordInput" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">敏感级别</label>
+                        <select class="form-select" id="wordLevel" required>
+                            <option value="warning">警告（允许发送）</option>
+                            <option value="block">阻止（替换内容）</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">替换词</label>
+                        <input type="text" class="form-control" id="wordReplacement" placeholder="留空则不替换">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" id="saveBtn" onclick="saveWord()">
+                    <span class="spinner-border spinner-border-sm d-none" id="saveSpinner"></span>
+                    <span id="saveText">保存</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let allWords = []; // 存储所有敏感词数据
+    
+    // 等待页面完全加载
+    $(document).ready(function() {
+        console.log('页面加载完成，开始初始化敏感词管理');
+        loadWords();
+    });
+
+    // 加载敏感词列表
+    function loadWords() {
+        console.log('开始加载敏感词列表...');
+        
+        $.ajax({
+            url: '/admin/api/sensitive-words',
+            method: 'GET',
+            success: function(data) {
+                console.log('敏感词加载成功:', data);
+                if (data.success) {
+                    allWords = data.data; // 保存数据用于编辑
+                    renderWords(data.data);
+                } else {
+                    $('#wordsTable').html(`
+                        <tr>
+                            <td colspan="7" class="text-center text-danger py-4">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                加载失败: ${data.error || '未知错误'}
+                            </td>
+                        </tr>
+                    `);
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('加载敏感词失败:', error);
+                $('#wordsTable').html(`
+                    <tr>
+                        <td colspan="7" class="text-center text-danger py-4">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            网络错误: ${error}
+                        </td>
+                    </tr>
+                `);
+            }
+        });
+    }
+
+    // 渲染敏感词列表
+    function renderWords(words) {
+        const tbody = $('#wordsTable');
+        
+        if (words.length === 0) {
+            tbody.html(`
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        <i class="fas fa-shield-alt fa-2x mb-2"></i>
+                        <br>暂无敏感词数据
+                    </td>
+                </tr>
+            `);
+            return;
+        }
+
+        let html = '';
+        words.forEach(word => {
+            html += `
+                <tr>
+                    <td>${word.id}</td>
+                    <td><strong>${escapeHtml(word.word)}</strong></td>
+                    <td>
+                        ${word.level === 'block' ? 
+                            '<span class="badge bg-danger"><i class="fas fa-ban me-1"></i>阻止</span>' : 
+                            '<span class="badge bg-warning"><i class="fas fa-exclamation-triangle me-1"></i>警告</span>'
+                        }
+                    </td>
+                    <td>${word.replacement ? `<code>${escapeHtml(word.replacement)}</code>` : '<span class="text-muted">*</span>'}</td>
+                    <td>
+                        ${word.is_active ? 
+                            '<span class="badge bg-success"><i class="fas fa-check me-1"></i>启用</span>' : 
+                            '<span class="badge bg-secondary"><i class="fas fa-pause me-1"></i>禁用</span>'
+                        }
+                    </td>
+                    <td><small class="text-muted">${formatDate(word.created_at)}</small></td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-primary" onclick="editWord(${word.id})" title="编辑">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-outline-danger" onclick="deleteWord(${word.id})" title="删除">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        });
+        
+        tbody.html(html);
+    }
+
+    // 显示添加敏感词模态框
+    function showAddWordModal() {
+        console.log('显示添加敏感词模态框');
+        $('#wordModalTitle').text('添加敏感词');
+        $('#wordForm')[0].reset();
+        $('#wordId').val('');
+        $('#wordLevel').val('warning');
+        
+        // 使用 Bootstrap Modal
+        const modalElement = document.getElementById('wordModal');
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+    }
+
+    // 编辑敏感词 - 直接从已加载的数据中获取，不重新请求
+    function editWord(wordId) {
+        console.log('编辑敏感词:', wordId);
+        
+        const word = allWords.find(w => w.id === wordId);
+        if (!word) {
+            alert('敏感词不存在');
+            return;
+        }
+        
+        $('#wordModalTitle').text('编辑敏感词');
+        $('#wordId').val(word.id);
+        $('#wordInput').val(word.word);
+        $('#wordLevel').val(word.level);
+        $('#wordReplacement').val(word.replacement || '');
+        
+        // 使用 Bootstrap Modal
+        const modalElement = document.getElementById('wordModal');
+        const modal = new bootstrap.Modal(modalElement);
+        modal.show();
+    }
+
+    // 保存敏感词
+    function saveWord() {
+        const wordId = $('#wordId').val();
+        const word = $('#wordInput').val().trim();
+        const level = $('#wordLevel').val();
+        const replacement = $('#wordReplacement').val().trim();
+
+        console.log('保存敏感词:', { wordId, word, level, replacement });
+
+        if (!word) {
+            alert('敏感词不能为空');
+            return;
+        }
+
+        // 显示加载状态
+        const saveBtn = $('#saveBtn');
+        const saveSpinner = $('#saveSpinner');
+        const saveText = $('#saveText');
+        
+        saveBtn.prop('disabled', true);
+        saveSpinner.removeClass('d-none');
+        saveText.text('保存中...');
+
+        const url = wordId ? `/admin/api/sensitive-words/${wordId}` : '/admin/api/sensitive-words';
+        const method = wordId ? 'PUT' : 'POST';
+
+        console.log('发送请求到:', url, '方法:', method);
+
+        // 使用原生 fetch 确保兼容性
+        fetch(url, {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                word: word,
+                level: level,
+                replacement: replacement || null
+            })
+        })
+        .then(response => {
+            console.log('响应状态:', response.status);
+            return response.json();
+        })
+        .then(data => {
+            console.log('保存响应:', data);
+            
+            if (data.success) {
+                // 使用父页面的 showToast 函数
+                if (typeof showToast === 'function') {
+                    showToast(data.message || '操作成功', 'success');
+                } else {
+                    alert(data.message || '操作成功');
+                }
+                
+                // 关闭模态框
+                const modalElement = document.getElementById('wordModal');
+                const modal = bootstrap.Modal.getInstance(modalElement);
+                if (modal) {
+                    modal.hide();
+                }
+                
+                // 重新加载列表
+                loadWords();
+            } else {
+                throw new Error(data.error || '操作失败');
+            }
+        })
+        .catch(error => {
+            console.error('保存失败:', error);
+            alert('操作失败: ' + error.message);
+        })
+        .finally(() => {
+            // 恢复按钮状态
+            saveBtn.prop('disabled', false);
+            saveSpinner.addClass('d-none');
+            saveText.text('保存');
+        });
+    }
+
+    // 删除敏感词
+    function deleteWord(wordId) {
+        console.log('删除敏感词:', wordId);
+        
+        if (!confirm('确定要删除这个敏感词吗？此操作不可恢复。')) {
+            return;
+        }
+
+        fetch(`/admin/api/sensitive-words/${wordId}`, {
+            method: 'DELETE'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // 使用父页面的 showToast 函数
+                if (typeof showToast === 'function') {
+                    showToast('敏感词删除成功', 'success');
+                } else {
+                    alert('敏感词删除成功');
+                }
+                
+                // 重新加载列表
+                loadWords();
+            } else {
+                alert('删除失败: ' + data.error);
+            }
+        })
+        .catch(error => {
+            alert('删除失败: ' + error);
+        });
+    }
+    
+    // 工具函数
+    function escapeHtml(unsafe) {
+        return unsafe
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+    
+    function formatDate(dateString) {
+        if (!dateString) return '-';
+        const date = new Date(dateString);
+        return date.toLocaleDateString('zh-CN') + ' ' + date.toLocaleTimeString('zh-CN', { 
+            hour: '2-digit', 
+            minute: '2-digit' 
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,133 @@
+/* pages/activityStatus/index.wxss */
+.container {
+  padding: 40rpx;
+  min-height: 100vh;
+  background: #f5f5f5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.status-card {
+  background: white;
+  border-radius: 20rpx;
+  padding: 60rpx 40rpx;
+  text-align: center;
+  box-shadow: 0 10rpx 30rpx rgba(0, 0, 0, 0.1);
+  margin-bottom: 40rpx;
+  width: 100%;
+}
+
+.status-icon {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 30rpx;
+  font-size: 50rpx;
+}
+
+.status-icon.pending {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.status-icon.approved {
+  background: #d4edda;
+  color: #155724;
+}
+
+.status-icon.rejected {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.status-title {
+  display: block;
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+.status-desc {
+  display: block;
+  font-size: 28rpx;
+  color: #666;
+  margin-bottom: 40rpx;
+}
+
+.activity-info {
+  border-top: 1rpx solid #e0e0e0;
+  padding-top: 30rpx;
+}
+
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 15rpx;
+}
+
+.label {
+  font-size: 28rpx;
+  color: #666;
+}
+
+.value {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: bold;
+}
+
+.action-buttons {
+  width: 100%;
+}
+
+.view-btn, .create-btn, .home-btn {
+  width: 100%;
+  margin-bottom: 20rpx;
+  border-radius: 10rpx;
+  font-size: 32rpx;
+}
+
+.view-btn {
+  background: #667eea;
+  color: white;
+}
+
+.create-btn {
+  background: #28a745;
+  color: white;
+}
+
+.home-btn {
+  background: transparent;
+  color: #667eea;
+  border: 2rpx solid #667eea;
+}
+
+.tips {
+  background: #e7f3ff;
+  border-radius: 10rpx;
+  padding: 30rpx;
+  margin-top: 40rpx;
+  width: 100%;
+}
+
+.tips-title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #1890ff;
+  margin-bottom: 20rpx;
+}
+
+.tips-content {
+  display: block;
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 10rpx;
+}

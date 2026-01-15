@@ -1,0 +1,189 @@
+/* 时间状态样式 */
+.activity-status.ongoing {
+  background: #FF9500;
+  color: white;
+}
+
+.activity-status.upcoming {
+  background: #34C759;
+  color: white;
+}
+
+.activity-status.ended {
+  background: #8E8E93;
+  color: white;
+}
+
+.activity-status.not-started {
+  background: #007AFF;
+  color: white;
+}
+
+/* 审核状态样式 */
+.approval-status {
+  margin-top: 10rpx;
+  padding: 10rpx 0;
+}
+
+.approval-text {
+  font-size: 24rpx;
+  padding: 6rpx 12rpx;
+  border-radius: 12rpx;
+}
+
+.approval-text.pending {
+  background: #FFF9C4;
+  color: #F57C00;
+}
+
+.approval-text.rejected {
+  background: #FFCDD2;
+  color: #D32F2F;
+}
+
+.approval-text.approved {
+  background: #C8E6C9;
+  color: #388E3C;
+}
+
+/* 其他原有样式保持不变 */
+.activity-list-page {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+  padding: 20rpx;
+}
+
+.page-header {
+  padding: 30rpx 0;
+  text-align: center;
+}
+
+.page-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.loading-state {
+  text-align: center;
+  padding: 100rpx 0;
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #999;
+}
+
+.activities-container {
+  margin-bottom: 40rpx;
+}
+
+.activity-item {
+  background: white;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.05);
+}
+
+.activity-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.activity-type {
+  background: #007AFF;
+  color: white;
+  padding: 8rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+}
+
+.activity-status {
+  font-size: 24rpx;
+  padding: 8rpx 16rpx;
+  border-radius: 20rpx;
+}
+
+.activity-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+  display: block;
+}
+
+.activity-info {
+  margin-bottom: 20rpx;
+}
+
+.activity-time, .activity-location {
+  display: block;
+  font-size: 26rpx;
+  color: #666;
+  margin-bottom: 10rpx;
+}
+
+.activity-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.activity-organizer, .activity-participants {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.activity-description {
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.5;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 100rpx 40rpx;
+}
+
+.empty-icon {
+  font-size: 80rpx;
+  display: block;
+  margin-bottom: 30rpx;
+}
+
+.empty-text {
+  font-size: 32rpx;
+  color: #333;
+  display: block;
+  margin-bottom: 20rpx;
+}
+
+.empty-tip {
+  font-size: 26rpx;
+  color: #999;
+  display: block;
+  margin-bottom: 40rpx;
+}
+
+.empty-btn {
+  background: #007AFF;
+  color: white;
+  border: none;
+  border-radius: 50rpx;
+  padding: 20rpx 60rpx;
+  font-size: 28rpx;
+}
+
+.load-more, .no-more {
+  text-align: center;
+  padding: 40rpx 0;
+}
+
+.load-more-text, .no-more-text {
+  font-size: 26rpx;
+  color: #999;
+}

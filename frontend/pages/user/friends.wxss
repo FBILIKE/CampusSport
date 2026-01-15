@@ -1,0 +1,154 @@
+/* pages/user/friends.wxss */
+.container {
+  padding: 0;
+  min-height: 100vh;
+  background: #f5f5f5;
+}
+
+.header {
+  background: white;
+  padding: 30rpx;
+  text-align: center;
+  border-bottom: 1rpx solid #e0e0e0;
+}
+
+.title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.search-section {
+  background: white;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+}
+
+.search-box {
+  display: flex;
+  gap: 20rpx;
+}
+
+.search-input {
+  flex: 1;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 10rpx;
+  padding: 20rpx;
+  font-size: 28rpx;
+}
+
+.search-btn {
+  background: #667eea;
+  color: white;
+  border-radius: 10rpx;
+  padding: 20rpx 40rpx;
+  font-size: 28rpx;
+}
+
+.section {
+  background: white;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  font-size: 28rpx;
+  color: #999;
+  padding: 20rpx 30rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.user-item, .friend-item {
+  display: flex;
+  align-items: center;
+  padding: 25rpx 30rpx;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.user-item:last-child, .friend-item:last-child {
+  border-bottom: none;
+}
+
+.avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  margin-right: 20rpx;
+}
+
+.user-info, .friend-info {
+  flex: 1;
+}
+
+.nickname {
+  display: block;
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 5rpx;
+}
+
+.username, .department, .sport-info {
+  display: block;
+  font-size: 24rpx;
+  color: #999;
+  margin-bottom: 2rpx;
+}
+
+.add-btn {
+  background: #667eea;
+  color: white;
+  border-radius: 20rpx;
+  padding: 15rpx 25rpx;
+  font-size: 24rpx;
+  border: none;
+}
+
+.add-btn:disabled {
+  background: #ccc;
+}
+
+.friend-actions {
+  display: flex;
+  gap: 15rpx;
+}
+
+.chat-btn, .delete-btn {
+  border-radius: 20rpx;
+  padding: 12rpx 20rpx;
+  font-size: 24rpx;
+  border: none;
+}
+
+.chat-btn {
+  background: #28a745;
+  color: white;
+}
+
+.delete-btn {
+  background: #dc3545;
+  color: white;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 100rpx 30rpx;
+  color: #999;
+}
+
+.empty-icon {
+  display: block;
+  font-size: 120rpx;
+  margin-bottom: 30rpx;
+  opacity: 0.5;
+}
+
+.empty-text {
+  display: block;
+  font-size: 32rpx;
+  margin-bottom: 15rpx;
+}
+
+.empty-desc {
+  display: block;
+  font-size: 26rpx;
+}

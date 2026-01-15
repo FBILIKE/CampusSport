@@ -1,0 +1,359 @@
+{% extends "layout.html" %}
+{% block title %}管理系统{% endblock %}
+{% block page_title %}公告管理{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <div class="content-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="card-title">
+                <i class="fas fa-bullhorn text-info me-2"></i>公告列表
+            </h3>
+            <div class="d-flex gap-2">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" class="form-control" id="searchInput" placeholder="搜索公告...">
+                </div>
+                <button class="btn btn-primary" onclick="showAddAnnouncementModal()">
+                    <i class="fas fa-plus me-2"></i>发布公告
+                </button>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover" id="announcementsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>公告标题</th>
+                            <th>公告内容</th>
+                            <th>发布人</th>
+                            <th>状态</th>
+                            <th>发布时间</th>
+                            <th>更新时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if announcements %}
+                            {% for announcement in announcements %}
+                            <tr data-announcement-id="{{ announcement.id }}">
+                                <td>{{ announcement.id }}</td>
+                                <td>
+                                    <strong>{{ announcement.title }}</strong>
+                                </td>
+                                <td>
+                                    <span class="text-truncate d-inline-block" style="max-width: 200px;">
+                                        {{ announcement.content[:100] }}{% if announcement.content|length > 100 %}...{% endif %}
+                                    </span>
+                                </td>
+                                <td>
+                                    {{ announcement.publisher.nickname if announcement.publisher else '系统' }}
+                                </td>
+                                <td>
+                                    {% if announcement.is_active %}
+                                    <span class="badge bg-success">已发布</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">已下架</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if announcement.created_at %}
+                                    {{ announcement.created_at.strftime('%m-%d %H:%M') }}
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if announcement.updated_at %}
+                                    {{ announcement.updated_at.strftime('%m-%d %H:%M') }}
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <button class="btn btn-outline-primary" onclick="viewAnnouncement({{ announcement.id }})" title="查看">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="btn btn-outline-warning" onclick="editAnnouncement({{ announcement.id }})" title="编辑">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        {% if announcement.is_active %}
+                                        <button class="btn btn-outline-secondary" onclick="toggleAnnouncement({{ announcement.id }}, false)" title="下架">
+                                            <i class="fas fa-eye-slash"></i>
+                                        </button>
+                                        {% else %}
+                                        <button class="btn btn-outline-success" onclick="toggleAnnouncement({{ announcement.id }}, true)" title="发布">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        {% endif %}
+                                        <button class="btn btn-outline-danger" onclick="deleteAnnouncement({{ announcement.id }})" title="删除">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">
+                                    <i class="fas fa-bullhorn fa-2x mb-2"></i>
+                                    <br>暂无公告数据
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 发布/编辑公告模态框 -->
+<div class="modal fade" id="announcementModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">发布公告</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="announcementForm">
+                    <input type="hidden" id="announcementId">
+                    <div class="mb-3">
+                        <label for="announcementTitle" class="form-label">公告标题</label>
+                        <input type="text" class="form-control" id="announcementTitle" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="announcementContent" class="form-label">公告内容</label>
+                        <textarea class="form-control" id="announcementContent" rows="6" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="isActive" checked>
+                            <label class="form-check-label" for="isActive">
+                                立即发布
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" id="saveAnnouncementBtn">保存</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 查看公告模态框 -->
+<div class="modal fade" id="viewAnnouncementModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">公告详情</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="viewAnnouncementContent">
+                <!-- 详情内容将通过JavaScript动态加载 -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // 搜索功能
+    document.getElementById('searchInput').addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        const rows = document.querySelectorAll('#announcementsTable tbody tr');
+        
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(searchTerm) ? '' : 'none';
+        });
+    });
+
+    // 显示发布公告模态框
+    function showAddAnnouncementModal() {
+        document.getElementById('modalTitle').textContent = '发布公告';
+        document.getElementById('announcementForm').reset();
+        document.getElementById('announcementId').value = '';
+        document.getElementById('isActive').checked = true;
+        new bootstrap.Modal(document.getElementById('announcementModal')).show();
+    }
+
+    // 查看公告
+    function viewAnnouncement(announcementId) {
+        fetch(`/admin/api/announcements/${announcementId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const announcement = data.data;
+                    const content = `
+                        <h4>${announcement.title}</h4>
+                        <hr>
+                        <div class="announcement-content">
+                            ${announcement.content.replace(/\n/g, '<br>')}
+                        </div>
+                        <hr>
+                        <div class="text-muted small">
+                            <strong>发布时间:</strong> ${new Date(announcement.created_at).toLocaleString()}<br>
+                            <strong>发布人:</strong> ${announcement.publisher_nickname || '系统管理员'}<br>
+                            <strong>状态:</strong> ${announcement.is_active ? '<span class="badge bg-success">已发布</span>' : '<span class="badge bg-secondary">已下架</span>'}
+                        </div>
+                    `;
+                    document.getElementById('viewAnnouncementContent').innerHTML = content;
+                    new bootstrap.Modal(document.getElementById('viewAnnouncementModal')).show();
+                } else {
+                    showToast('加载失败: ' + data.error, 'danger');
+                }
+            })
+            .catch(error => {
+                showToast('网络错误: ' + error.message, 'danger');
+            });
+    }
+
+    // 编辑公告
+    function editAnnouncement(announcementId) {
+        fetch(`/admin/api/announcements/${announcementId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const announcement = data.data;
+                    document.getElementById('modalTitle').textContent = '编辑公告';
+                    document.getElementById('announcementId').value = announcement.id;
+                    document.getElementById('announcementTitle').value = announcement.title;
+                    document.getElementById('announcementContent').value = announcement.content;
+                    document.getElementById('isActive').checked = announcement.is_active;
+                    new bootstrap.Modal(document.getElementById('announcementModal')).show();
+                } else {
+                    showToast('加载失败: ' + data.error, 'danger');
+                }
+            })
+            .catch(error => {
+                showToast('网络错误: ' + error.message, 'danger');
+            });
+    }
+
+    // 切换公告状态
+    function toggleAnnouncement(announcementId, isActive) {
+        const action = isActive ? '发布' : '下架';
+        showConfirm(`确定要${action}这个公告吗？`, function() {
+            fetch(`/admin/api/announcements/${announcementId}/toggle`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ is_active: isActive })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast(`公告${action}成功`, 'success');
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showToast('操作失败: ' + data.error, 'danger');
+                }
+            })
+            .catch(error => {
+                showToast('网络错误: ' + error.message, 'danger');
+            });
+        });
+    }
+
+    // 删除公告
+    function deleteAnnouncement(announcementId) {
+        showConfirm('确定要删除这个公告吗？此操作不可恢复。', function() {
+            fetch(`/admin/api/announcements/${announcementId}`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('公告删除成功', 'success');
+                    // 从DOM中移除该行
+                    const row = document.querySelector(`tr[data-announcement-id="${announcementId}"]`);
+                    if (row) {
+                        row.remove();
+                    }
+                    // 如果表格为空，显示空状态
+                    const tbody = document.querySelector('#announcementsTable tbody');
+                    if (tbody.children.length === 0) {
+                        tbody.innerHTML = `
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">
+                                    <i class="fas fa-bullhorn fa-2x mb-2"></i>
+                                    <br>暂无公告数据
+                                </td>
+                            </tr>
+                        `;
+                    }
+                } else {
+                    showToast('删除失败: ' + data.error, 'danger');
+                }
+            })
+            .catch(error => {
+                showToast('网络错误: ' + error.message, 'danger');
+            });
+        });
+    }
+
+    // 保存公告
+    document.getElementById('saveAnnouncementBtn').addEventListener('click', function() {
+        const announcementId = document.getElementById('announcementId').value;
+        const title = document.getElementById('announcementTitle').value.trim();
+        const content = document.getElementById('announcementContent').value.trim();
+        const isActive = document.getElementById('isActive').checked;
+        
+        if (!title) {
+            showToast('请输入公告标题', 'warning');
+            return;
+        }
+        
+        if (!content) {
+            showToast('请输入公告内容', 'warning');
+            return;
+        }
+        
+        const url = announcementId ? `/admin/api/announcements/${announcementId}` : '/admin/api/announcements';
+        const method = announcementId ? 'PUT' : 'POST';
+        
+        fetch(url, {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                title: title,
+                content: content,
+                is_active: isActive
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showToast(announcementId ? '公告更新成功' : '公告发布成功', 'success');
+                bootstrap.Modal.getInstance(document.getElementById('announcementModal')).hide();
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                showToast('操作失败: ' + data.error, 'danger');
+            }
+        })
+        .catch(error => {
+            showToast('网络错误: ' + error.message, 'danger');
+        });
+    });
+
+    // 工具函数
+    function showToast(message, type = 'info') {
+        // 这里可以使用更美观的toast组件，暂时用alert代替
+        alert(message);
+    }
+
+    function showConfirm(message, callback) {
+        if (confirm(message)) {
+            callback();
+        }
+    }
+</script>
+{% endblock %}

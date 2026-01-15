@@ -1,0 +1,112 @@
+<!--pages/reportDetail/index.wxml-->
+<view class="report-detail-page">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <view class="header-left">
+      <view class="back-btn" bindtap="onNavigateBack">
+        <text class="icon">←</text>
+        <text>返回</text>
+      </view>
+    </view>
+    <view class="header-title">举报详情</view>
+    <view class="header-right"></view>
+  </view>
+
+  <!-- 内容区域 -->
+  <scroll-view class="detail-content" scroll-y>
+    <!-- 举报基本信息 -->
+    <view class="info-card">
+      <view class="card-title">基本信息</view>
+      
+      <view class="info-item">
+        <view class="info-label">举报类型</view>
+        <view class="info-value">{{reportTypeLabel}}</view>
+      </view>
+      
+      <view class="info-item">
+        <view class="info-label">举报状态</view>
+        <view class="info-value status-{{reportData.status}}">
+          {{statusText}}
+        </view>
+      </view>
+      
+      <view class="info-item">
+        <view class="info-label">举报时间</view>
+        <view class="info-value">{{formatTime(reportData.created_at)}}</view>
+      </view>
+      
+      <view class="info-item" wx:if="{{reportData.resolved_at}}">
+        <view class="info-label">处理时间</view>
+        <view class="info-value">{{formatTime(reportData.resolved_at)}}</view>
+      </view>
+    </view>
+
+    <!-- 被举报用户信息 -->
+    <view class="info-card">
+      <view class="card-title">被举报用户</view>
+      
+      <view class="info-item">
+        <view class="info-label">用户ID</view>
+        <view class="info-value">{{reportData.reported_user_id}}</view>
+      </view>
+      
+      <view class="info-item" wx:if="{{reportData.reported_user_info}}">
+        <view class="info-label">用户昵称</view>
+        <view class="info-value">{{reportData.reported_user_info.nickname || '未知用户'}}</view>
+      </view>
+    </view>
+
+    <!-- 举报内容 -->
+    <view class="info-card">
+      <view class="card-title">举报内容</view>
+      <view class="content-text">{{reportData.content}}</view>
+    </view>
+
+    <!-- 证据图片 -->
+    <view class="info-card" wx:if="{{reportData.evidence}}">
+      <view class="card-title">证据材料</view>
+      <view class="evidence-section">
+        <image 
+          class="evidence-image" 
+          src="{{reportData.evidence}}" 
+          mode="aspectFit"
+          bindtap="previewImage"
+          data-src="{{reportData.evidence}}"
+        ></image>
+        <view class="evidence-tip">点击查看大图</view>
+      </view>
+    </view>
+
+    <!-- 管理员处理信息 -->
+    <view class="info-card" wx:if="{{reportData.admin_notes}}">
+      <view class="card-title">管理员处理</view>
+      <view class="admin-notes">
+        <view class="notes-label">处理备注：</view>
+        <view class="notes-content">{{reportData.admin_notes}}</view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{!reportData.id && !isLoading}}">
+      <view class="empty-icon">📄</view>
+      <view class="empty-text">举报记录不存在</view>
+      <view class="empty-subtext">该举报可能已被删除</view>
+    </view>
+  </scroll-view>
+
+  <!-- 底部操作栏 -->
+  <view class="action-bar" wx:if="{{reportData.id}}">
+    <view class="action-btn delete-btn" bindtap="onDeleteReport">
+      <text class="btn-icon">🗑️</text>
+      <text class="btn-text">删除记录</text>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-mask" wx:if="{{isLoading}}">
+    <view class="loading-content">
+      <view class="loading-spinner"></view>
+      <view class="loading-text">加载中...</view>
+    </view>
+  </view>
+</view>

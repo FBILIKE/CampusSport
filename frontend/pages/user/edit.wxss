@@ -1,0 +1,384 @@
+/* pages/user/edit.wxss */
+.edit-page {
+  height: 100vh;
+  background-color: #f5f5f5;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx;
+  background: white;
+  border-bottom: 1rpx solid #eee;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+}
+
+.back-btn {
+  font-size: 48rpx;
+  margin-right: 20rpx;
+  color: #333;
+}
+
+.header-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.header-tip {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.scroll-content {
+  height: calc(100vh - 120rpx);
+}
+
+.section {
+  background: white;
+  margin: 20rpx;
+  border-radius: 16rpx;
+  padding: 0 30rpx;
+}
+
+.section-header {
+  padding: 30rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.avatar-upload-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40rpx 0;
+}
+
+.avatar-preview {
+  position: relative;
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.avatar-image {
+  width: 100%;
+  height: 100%;
+}
+
+.avatar-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.avatar-preview:active .avatar-mask {
+  opacity: 1;
+}
+
+.mask-text {
+  color: white;
+  font-size: 24rpx;
+}
+
+.avatar-tip {
+  font-size: 26rpx;
+  color: #999;
+  margin-top: 20rpx;
+}
+
+.form-group {
+  display: flex;
+  align-items: center;
+  padding: 30rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+  position: relative;
+}
+
+.form-group:last-child {
+  border-bottom: none;
+}
+
+.form-label {
+  width: 200rpx;
+  font-size: 30rpx;
+  color: #333;
+}
+
+.form-input {
+  flex: 1;
+  text-align: right;
+  font-size: 30rpx;
+  color: #333;
+}
+
+.char-count {
+  position: absolute;
+  right: 0;
+  bottom: 10rpx;
+  font-size: 24rpx;
+  color: #999;
+}
+
+.form-picker {
+  flex: 1;
+}
+
+.picker-display {
+  text-align: right;
+  font-size: 30rpx;
+  color: #333;
+  padding: 20rpx 0;
+}
+
+.picker-display.placeholder {
+  color: #999;
+}
+
+.picker-arrow {
+  position: absolute;
+  right: 0;
+  font-size: 32rpx;
+  color: #999;
+}
+
+.info-group {
+  padding: 30rpx 0;
+}
+
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 0;
+}
+
+.info-label {
+  font-size: 30rpx;
+  color: #666;
+}
+
+.info-value {
+  font-size: 30rpx;
+  color: #333;
+}
+
+.action-section {
+  padding: 40rpx 30rpx;
+  background: white;
+}
+
+.submit-btn {
+  background: #07c160;
+  color: white;
+  border-radius: 50rpx;
+  font-size: 32rpx;
+  padding: 25rpx;
+  margin-bottom: 20rpx;
+}
+
+.submit-btn.disabled {
+  background: #cccccc;
+  color: #999;
+}
+
+.cancel-btn {
+  background: transparent;
+  color: #666;
+  border: 1rpx solid #ddd;
+  border-radius: 50rpx;
+  font-size: 32rpx;
+  padding: 25rpx;
+}
+
+.loading-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.loading-content {
+  background: white;
+  padding: 40rpx 60rpx;
+  border-radius: 16rpx;
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #333;
+}
+/* pages/user/edit.wxss */
+
+/* 密码修改部分样式 */
+.section-subtitle {
+  font-size: 14px;
+  color: #007AFF;
+  font-weight: 500;
+}
+
+/* 模态框样式 */
+.modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.modal-content {
+  background: white;
+  border-radius: 12px;
+  width: 85%;
+  max-width: 400px;
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.modal-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+}
+
+.modal-close {
+  font-size: 24px;
+  color: #999;
+  font-weight: 300;
+}
+
+.modal-body {
+  padding: 20px;
+}
+
+.modal-footer {
+  display: flex;
+  border-top: 1px solid #f0f0f0;
+}
+
+.modal-btn {
+  flex: 1;
+  padding: 16px;
+  border: none;
+  background: none;
+  font-size: 16px;
+  border-radius: 0;
+}
+
+.modal-btn.cancel {
+  color: #666;
+  border-right: 1px solid #f0f0f0;
+}
+
+.modal-btn.confirm {
+  color: #007AFF;
+  font-weight: 500;
+}
+
+.modal-btn.confirm.disabled {
+  color: #ccc;
+}
+
+.password-form .form-group {
+  margin-bottom: 20px;
+}
+
+.password-form .form-label {
+  font-size: 14px;
+  color: #333;
+  margin-bottom: 8px;
+  display: block;
+}
+
+/* 修改输入框样式 - 解决文字显示不全问题 */
+.password-form .form-input {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 12px 16px; /* 增加左右内边距 */
+  font-size: 16px;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 48px; /* 确保最小高度 */
+  line-height: 1.5; /* 改善文字垂直居中 */
+}
+
+/* 添加placeholder样式，确保提示文字完整显示 */
+.password-form .form-input::placeholder {
+  color: #999;
+  font-size: 15px;
+  white-space: nowrap; /* 防止换行 */
+  overflow: visible; /* 确保文字不被截断 */
+}
+
+/* 添加输入框聚焦状态 */
+.password-form .form-input:focus {
+  border-color: #007AFF;
+  outline: none;
+}
+
+.password-tips {
+  background: #f8f9fa;
+  padding: 12px;
+  border-radius: 6px;
+  margin-top: 16px;
+}
+
+.tip-text {
+  display: block;
+  font-size: 12px;
+  color: #666;
+  line-height: 1.5;
+}
+
+/* 添加错误状态样式 */
+.password-form .form-input.error {
+  border-color: #ff3b30;
+}
+
+.error-text {
+  color: #ff3b30;
+  font-size: 12px;
+  margin-top: 4px;
+  display: none;
+}
+
+.password-form .form-input.error + .error-text {
+  display: block;
+}

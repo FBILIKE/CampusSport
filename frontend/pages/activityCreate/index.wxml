@@ -1,0 +1,237 @@
+<!-- pages/activityCreate/index.wxml -->
+<view class="container">
+  <!-- 创建活动模式 -->
+  <view wx:if="{{mode === 'create'}}">
+    <view class="form-section">
+      <view class="form-item">
+        <text class="label">运动类型</text>
+        <picker 
+          range="{{sportTypes}}" 
+          value="{{sportTypes.indexOf(formData.sport_type)}}" 
+          bindchange="onSportTypeChange"
+        >
+          <view class="picker">{{formData.sport_type}}</view>
+        </picker>
+      </view>
+
+      <view class="form-item">
+        <text class="label">活动标题</text>
+        <input 
+          class="input" 
+          placeholder="请输入活动标题" 
+          value="{{formData.title}}"
+          bindinput="onFormInput" 
+          data-field="title"
+          maxlength="100"
+        />
+      </view>
+
+      <view class="form-item">
+        <text class="label">活动时间</text>
+        <view class="picker time-picker" bindtap="showCalendarPicker">
+          {{formData.activity_time ? formData.activity_time : '请选择活动时间'}}
+        </view>
+      </view>
+
+      <view class="form-item">
+        <text class="label">活动地点</text>
+        <input 
+          class="input" 
+          placeholder="请输入活动地点" 
+          value="{{formData.location}}"
+          bindinput="onFormInput" 
+          data-field="location"
+          maxlength="200"
+        />
+      </view>
+
+      <view class="form-item">
+        <text class="label">最大参与人数</text>
+        <picker 
+          range="{{['10人','20人','30人','50人','100人']}}" 
+          value="{{formData.max_participants/10-1}}" 
+          bindchange="onNumberChange"
+        >
+          <view class="picker">{{formData.max_participants}}人</view>
+        </picker>
+      </view>
+
+      <view class="form-item">
+        <text class="label">活动描述</text>
+        <textarea 
+          class="textarea" 
+          placeholder="请输入活动描述（可选）" 
+          value="{{formData.description}}"
+          bindinput="onFormInput" 
+          data-field="description"
+          maxlength="500"
+        />
+      </view>
+
+      <button class="submit-btn" bindtap="onCreateSubmit">创建活动</button>
+    </view>
+
+    <!-- 自定义日历选择器 -->
+    <view wx:if="{{showCalendar}}" class="calendar-modal">
+      <view class="calendar-mask" bindtap="hideCalendar"></view>
+      <view class="calendar-container">
+        <view class="calendar-header">
+          <text class="calendar-title">选择活动时间</text>
+          <text class="close-btn" bindtap="hideCalendar">×</text>
+        </view>
+        
+        <!-- 日期选择部分 -->
+        <view wx:if="{{!showTimePicker}}" class="calendar-body">
+          <!-- 月份导航 -->
+          <view class="month-nav">
+            <text class="nav-btn" bindtap="prevMonth">‹</text>
+            <text class="month-text">{{calendarData.year}}年{{calendarData.month}}月</text>
+            <text class="nav-btn" bindtap="nextMonth">›</text>
+          </view>
+          
+          <!-- 星期标题 -->
+          <view class="week-header">
+            <text class="week-day">日</text>
+            <text class="week-day">一</text>
+            <text class="week-day">二</text>
+            <text class="week-day">三</text>
+            <text class="week-day">四</text>
+            <text class="week-day">五</text>
+            <text class="week-day">六</text>
+          </view>
+          
+          <!-- 日期网格 -->
+          <view class="date-grid">
+            <view 
+              wx:for="{{calendarData.days}}" 
+              wx:key="index" 
+              class="date-cell {{item.isCurrentMonth ? 'current-month' : 'other-month'}} {{item.isToday ? 'today' : ''}} {{calendarData.selectedDate === item.fullDate ? 'selected' : ''}}"
+              bindtap="selectDate"
+              data-date="{{item}}"
+            >
+              <text class="date-text">{{item.day}}</text>
+            </view>
+          </view>
+        </view>
+        
+        <!-- 时间选择部分 -->
+        <view wx:else class="time-picker-body">
+          <view class="selected-date">
+            选择时间：{{calendarData.selectedDate}}
+          </view>
+          
+          <view class="time-picker-container">
+            <view class="time-picker-column">
+              <text class="time-label">时</text>
+              <picker 
+                class="time-picker" 
+                range="{{['00','01','02','03','04','05','06','07','08','09','10','11','12','13','14','15','16','17','18','19','20','21','22','23']}}" 
+                value="{{['00','01','02','03','04','05','06','07','08','09','10','11','12','13','14','15','16','17','18','19','20','21','22','23'].indexOf(selectedHour)}}" 
+                bindchange="onHourChange"
+              >
+                <view class="time-value">{{selectedHour}}时</view>
+              </picker>
+            </view>
+            
+            <view class="time-picker-column">
+              <text class="time-label">分</text>
+              <picker 
+                class="time-picker" 
+                range="{{minutes}}" 
+                value="{{minutes.indexOf(selectedMinute)}}" 
+                bindchange="onMinuteChange"
+              >
+                <view class="time-value">{{selectedMinute}}分</view>
+              </picker>
+            </view>
+          </view>
+          
+          <view class="selected-time-display">
+            选择的时间：{{calendarData.selectedDate}} {{selectedHour}}:{{selectedMinute}}
+          </view>
+        </view>
+        
+        <view class="calendar-footer">
+          <button class="confirm-btn" bindtap="confirmDateTime">确定</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+<!-- 查看我的活动模式 -->
+<view wx:elif="{{mode === 'my'}}" class="my-activities-container">
+  <!-- 添加滑动容器 -->
+  <scroll-view class="my-activities-scroll" scroll-y="true" enable-back-to-top="true">
+    <!-- 将顶部标题栏移到滑动容器内部 -->
+    <view class="list-section">
+      <view class="section-header">
+        <text class="section-title">我创建的活动</text>
+        <text class="activity-count">共{{myActivities.length}}个活动</text>
+      </view>
+
+      <view wx:if="{{myActivities.length === 0}}" class="empty-state">
+        <text class="empty-text">您还没有创建过活动</text>
+        <button class="create-btn" bindtap="onSwitchToCreate">去创建活动</button>
+      </view>
+
+      <view wx:else class="activity-list">
+        <view 
+          wx:for="{{myActivities}}" 
+          wx:key="id" 
+          class="activity-item {{item.status === 'rejected' ? 'rejected-activity' : ''}}"
+        >
+          <view class="activity-header">
+            <text class="activity-title">{{item.title}}</text>
+            <view class="activity-actions">
+              <text class="action-btn edit" bindtap="onEditActivity" data-id="{{item.id}}">编辑</text>
+              <text class="action-btn delete" bindtap="onDeleteActivity" data-id="{{item.id}}" data-title="{{item.title}}">删除</text>
+            </view>
+          </view>
+          
+          <!-- 状态提示 -->
+          <view class="status-notice {{item.status}}">
+            <text class="status-text">
+              <text wx:if="{{item.status === 'pending'}}">⏳ 审核中 - 等待管理员审核，通过后将在首页显示</text>
+              <text wx:elif="{{item.status === 'approved'}}">✅ 已通过 - 活动已审核通过，用户可以在首页看到并报名</text>
+              <text wx:elif="{{item.status === 'rejected'}}">❌ 已拒绝 - 活动未通过审核，请修改后重新提交</text>
+              <text wx:elif="{{item.status === 'ended'}}">🏁 已结束 - 活动已结束</text>
+            </text>
+          </view>
+          
+          <view class="activity-info">
+            <text class="info-item">🏃 {{item.sport_type}}</text>
+            <text class="info-item">📍 {{item.location || '未设置地点'}}</text>
+            <text class="info-item">⏰ {{item.activity_time}}</text>
+            <text class="info-item">👥 {{item.current_participants || 0}}/{{item.max_participants}}人</text>
+          </view>
+
+          <text class="activity-desc">{{item.description || '暂无描述'}}</text>
+          
+          <view class="activity-footer">
+            <text class="status {{item.status_class}}">{{item.status_text}}</text>
+            <text class="view-detail" bindtap="onViewActivityDetail" data-id="{{item.id}}">查看详情 ></text>
+          </view>
+
+          <!-- 被拒绝活动的操作提示 -->
+          <view wx:if="{{item.status === 'rejected'}}" class="rejected-actions">
+            <text class="rejected-tip">此活动已被拒绝，您可以编辑后重新提交审核</text>
+            <button class="re-edit-btn" bindtap="onEditActivity" data-id="{{item.id}}">重新编辑</button>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 调试信息 -->
+    <view wx:if="{{false}}" class="debug-info">
+      <text>调试信息：找到 {{myActivities.length}} 个活动，用户ID: {{app.globalData.userInfo.id}}</text>
+      <view wx:for="{{myActivities}}" wx:key="id">
+        <text>{{item.title}} - 状态: {{item.status}} - ID: {{item.id}}</text>
+      </view>
+    </view>
+
+    <view class="refresh-area" bindtap="onRefresh">
+      <text class="refresh-text">↓ 下拉刷新</text>
+    </view>
+  </scroll-view>
+</view>
+</view>

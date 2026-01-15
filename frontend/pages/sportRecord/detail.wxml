@@ -1,0 +1,171 @@
+<!-- pages/sportRecord/detail/detail.wxml -->
+<view class="detail-page">
+  <scroll-view class="scroll-container" scroll-y="true">
+    <!-- 运动信息卡片 -->
+    <view class="sport-card">
+      <view class="sport-header">
+        <view class="sport-badge {{record.sport_type}}">
+          <text class="sport-icon">{{getSportIcon(record.sport_type)}}</text>
+        </view>
+        <view class="sport-info">
+          <text class="sport-name">{{record.sport_type}}</text>
+          <text class="record-date">{{formatFullDate(record.record_date)}}</text>
+          <text class="record-time" wx:if="{{record.created_at}}">记录于{{formatTime(record.created_at)}}</text>
+        </view>
+      </view>
+
+      <!-- 数据统计 -->
+      <view class="stats-grid">
+        <view class="stat-item">
+          <text class="stat-number">{{record.duration}}</text>
+          <text class="stat-label">运动时长</text>
+          <text class="stat-unit">分钟</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-number">{{record.calories || 0}}</text>
+          <text class="stat-label">热量消耗</text>
+          <text class="stat-unit">千卡</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-number">{{calculateAvgCalories()}}</text>
+          <text class="stat-label">消耗率</text>
+          <text class="stat-unit">千卡/小时</text>
+        </view>
+      </view>
+    </view>
+    <!-- 详细信息 -->
+    <view class="detail-card">
+      <view class="card-header">
+        <text class="card-title">📋 详细信息</text>
+      </view>
+      
+      <view class="detail-list">
+        <view class="detail-item">
+          <view class="detail-left">
+            <text class="detail-icon">🏃‍♂️</text>
+            <text class="detail-label">运动类型</text>
+          </view>
+          <text class="detail-value">{{record.sport_type}}</text>
+        </view>
+        
+        <view class="detail-item">
+          <view class="detail-left">
+            <text class="detail-icon">⏱️</text>
+            <text class="detail-label">运动时长</text>
+          </view>
+          <text class="detail-value">{{record.duration}} 分钟</text>
+        </view>
+        
+        <view class="detail-item" wx:if="{{record.calories}}">
+          <view class="detail-left">
+            <text class="detail-icon">🔥</text>
+            <text class="detail-label">热量消耗</text>
+          </view>
+          <text class="detail-value">{{record.calories}} 千卡</text>
+        </view>
+        
+        <view class="detail-item">
+          <view class="detail-left">
+            <text class="detail-icon">📅</text>
+            <text class="detail-label">记录日期</text>
+          </view>
+          <text class="detail-value">{{formatFullDate(record.record_date)}}</text>
+        </view>
+        
+        <view class="detail-item" wx:if="{{record.notes}}">
+          <view class="detail-left">
+            <text class="detail-icon">📝</text>
+            <text class="detail-label">备注</text>
+          </view>
+          <view class="detail-value notes">
+            <text class="notes-text">{{record.notes}}</text>
+          </view>
+        </view>
+
+        <view class="detail-item" wx:if="{{record.activity_info}}">
+          <view class="detail-left">
+            <text class="detail-icon">🎯</text>
+            <text class="detail-label">关联活动</text>
+          </view>
+          <view class="detail-value link" bindtap="onViewRelatedActivity">
+            <text class="link-text">{{record.activity_info.title}}</text>
+            <text class="link-arrow">›</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 健康收益 -->
+    <view class="benefits-card" wx:if="{{record.calories}}">
+      <view class="card-header">
+        <text class="card-title">💪 健康收益</text>
+      </view>
+      <view class="benefits-list">
+        <view class="benefit-item">
+          <text class="benefit-icon">🍔</text>
+          <text class="benefit-text">相当于 {{Math.round(record.calories / 300)}} 个汉堡的热量</text>
+        </view>
+        <view class="benefit-item">
+          <text class="benefit-icon">🥤</text>
+          <text class="benefit-text">相当于 {{Math.round(record.calories / 150)}} 杯可乐的热量</text>
+        </view>
+        <view class="benefit-item">
+          <text class="benefit-icon">⚡</text>
+          <text class="benefit-text">消耗了 {{Math.round(record.calories / 100)}} 小时的手机电量</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 相关记录 -->
+    <view class="related-section" wx:if="{{relatedRecords.length > 0}}">
+      <view class="section-header">
+        <text class="section-title">相关记录</text>
+        <text class="section-count">{{relatedRecords.length}}条</text>
+      </view>
+      <view class="related-list">
+        <view 
+          class="related-item" 
+          wx:for="{{relatedRecords}}" 
+          wx:key="id"
+          bindtap="onViewRelatedRecord"
+          data-id="{{item.id}}"
+        >
+          <view class="related-type">{{item.sport_type}}</view>
+          <text class="related-date">{{formatFullDate(item.record_date)}}</text>
+          <text class="related-duration">{{item.duration}}分钟</text>
+          <text class="related-calories">{{item.calories || 0}}千卡</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{!loading && !record.id}}">
+      <text class="empty-icon">😔</text>
+      <text class="empty-text">记录不存在</text>
+      <text class="empty-tip">该运动记录可能已被删除</text>
+      <view class="empty-actions">
+        <button class="empty-btn primary" bindtap="onBack">返回上一页</button>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 底部操作栏 -->
+  <view class="action-bar">
+    <button class="action-btn edit" bindtap="onEditRecord">
+      <text class="btn-icon">✏️</text>
+      <text class="btn-text">编辑</text>
+    </button>
+    <button class="action-btn delete" bindtap="onDeleteRecord">
+      <text class="btn-icon">🗑️</text>
+      <text class="btn-text">删除</text>
+    </button>
+  </view>
+
+  <!-- 加载状态 -->
+  <view class="loading-state" wx:if="{{loading}}">
+    <view class="loading-content">
+      <view class="loading-spinner"></view>
+      <text class="loading-text">加载中...</text>
+    </view>
+  </view>
+</view>

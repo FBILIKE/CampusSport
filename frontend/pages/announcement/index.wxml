@@ -1,0 +1,71 @@
+<!--pages/announcement/index.wxml-->
+<view class="announcement-page">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <view class="header-title">系统公告</view>
+    <button class="refresh-btn" bindtap="onManualRefresh" size="mini">刷新</button>
+  </view>
+
+  <!-- 公告列表 -->
+  <scroll-view class="announcement-list" scroll-y refresher-enabled="{{true}}" bindrefresherrefresh="onPullDownRefresh">
+    <block wx:for="{{announcements}}" wx:key="id">
+      <view class="announcement-item" bindtap="onViewAnnouncement" data-announcement="{{item}}">
+        <view class="announcement-header">
+          <view class="announcement-title">
+            <text class="title-text">{{item.title}}</text>
+          </view>
+          <view class="announcement-time">{{formatTime(item.created_at)}}</view>
+        </view>
+        
+        <view class="announcement-preview">
+          {{item.content}}
+        </view>
+        
+        <view class="announcement-footer">
+          <view class="publisher">发布人: {{item.publisher_nickname || '系统管理员'}}</view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{announcements.length === 0 && !isLoading}}">
+      <view class="empty-icon">📢</view>
+      <view class="empty-text">暂无公告</view>
+      <view class="empty-subtext">还没有发布任何公告</view>
+    </view>
+
+    <!-- 加载更多 -->
+    <view class="load-more" wx:if="{{isLoading}}">
+      <text>加载中...</text>
+    </view>
+  </scroll-view>
+</view>
+
+<!-- 公告详情弹窗 -->
+<view class="announcement-modal {{showAnnouncementModal ? 'show' : ''}}" catchtap="hideModal">
+  <view class="modal-content" catchtap="stopPropagation">
+    <view class="modal-header">
+      <view class="modal-title">{{currentAnnouncement.title}}</view>
+      <view class="close-btn" bindtap="hideModal">×</view>
+    </view>
+    
+    <scroll-view class="modal-body" scroll-y>
+      <view class="announcement-detail">
+        <view class="announcement-meta">
+          <text class="publisher">发布人: {{currentAnnouncement.publisher_nickname || '系统管理员'}}</text>
+          <text class="time">{{formatTime(currentAnnouncement.created_at)}}</text>
+        </view>
+        
+        <view class="announcement-content">
+          <text>{{currentAnnouncement.content}}</text>
+        </view>
+      </view>
+    </scroll-view>
+    
+    <view class="modal-footer">
+      <button class="close-btn-secondary" bindtap="hideModal">
+        <text class="btn-text">关闭</text>
+      </button>
+    </view>
+  </view>
+</view>

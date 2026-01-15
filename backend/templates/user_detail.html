@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户详情 </title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .user-info-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- 侧边栏 -->
+            <nav id="sidebar" class="col-md-3 col-lg-2 d-md-block bg-dark sidebar collapse">
+                <div class="position-sticky pt-3">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="/admin/dashboard">
+                                仪表盘
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="/admin/users">
+                                用户管理
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="/admin/activities">
+                                活动管理
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="/admin/reports">
+                                举报管理
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="/admin/announcements">
+                                公告管理
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="/admin/profile">
+                                个人信息
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- 主内容区 -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">用户详情</h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <a href="/admin/users" class="btn btn-sm btn-outline-secondary">
+                            ← 返回用户列表
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 用户基本信息 -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card user-info-card mb-4">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <h3 class="card-title">{{ user_info.nickname }}</h3>
+                                        <p class="card-text">
+                                            <strong>学号/工号:</strong> {{ user_info.username }}<br>
+                                            <strong>院系:</strong> {{ user_info.department }}<br>
+                                            <strong>注册时间:</strong> {{ user_info.created_at }}
+                                        </p>
+                                    </div>
+                                    <div class="col-md-4 text-end">
+                                        {% if user_info.is_banned %}
+                                            <span class="badge bg-danger">已封禁</span>
+                                        {% else %}
+                                            <span class="badge bg-success">正常</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 运动信息 -->
+                <div class="row">
+                    <div class="col-md-3 mb-4">
+                        <div class="card stat-card">
+                            <div class="card-body text-center">
+                                <h5 class="card-title text-primary">擅长运动</h5>
+                                <h3 class="text-info">{{ user_info.skilled_sport or '未设置' }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <div class="card stat-card">
+                            <div class="card-body text-center">
+                                <h5 class="card-title text-primary">水平等级</h5>
+                                <h3 class="text-info">{{ user_info.level or '未设置' }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <div class="card stat-card">
+                            <div class="card-body text-center">
+                                <h5 class="card-title text-primary">总运动时长</h5>
+                                <h3 class="text-success">{{ user_info.total_sport_duration }} 分钟</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <div class="card stat-card">
+                            <div class="card-body text-center">
+                                <h5 class="card-title text-primary">参与活动次数</h5>
+                                <h3 class="text-success">{{ user_info.total_activities }} 次</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 操作按钮 -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">账户操作</h5>
+                            </div>
+                            <div class="card-body">
+                                {% if user_info.is_banned %}
+                                    <button class="btn btn-success" onclick="unbanUser({{ user_info.id }})">解除封禁</button>
+                                {% else %}
+                                    <button class="btn btn-warning" onclick="banUser({{ user_info.id }})">封禁用户</button>
+                                {% endif %}
+                                <button class="btn btn-info" onclick="resetPassword({{ user_info.id }})">重置密码</button>
+                                <button class="btn btn-danger" onclick="deleteUser({{ user_info.id }})">删除用户</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function banUser(userId) {
+            if (confirm('确定要封禁这个用户吗？')) {
+                fetch(`/admin/api/users/${userId}/ban`, { method: 'POST' })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('用户封禁成功');
+                            location.reload();
+                        } else {
+                            alert('操作失败: ' + data.error);
+                        }
+                    });
+            }
+        }
+
+        function unbanUser(userId) {
+            if (confirm('确定要解除封禁这个用户吗？')) {
+                fetch(`/admin/api/users/${userId}/unban`, { method: 'POST' })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('用户解封成功');
+                            location.reload();
+                        } else {
+                            alert('操作失败: ' + data.error);
+                        }
+                    });
+            }
+        }
+
+        function resetPassword(userId) {
+            if (confirm('确定要重置这个用户的密码吗？新密码将设置为"123456"')) {
+                fetch(`/admin/api/users/${userId}/reset-password`, { method: 'POST' })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('密码重置成功');
+                        } else {
+                            alert('操作失败: ' + data.error);
+                        }
+                    });
+            }
+        }
+
+        function deleteUser(userId) {
+            if (confirm('确定要删除这个用户吗？此操作不可恢复！')) {
+                fetch(`/admin/api/users/${userId}`, { method: 'DELETE' })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('用户删除成功');
+                            window.location.href = '/admin/users';
+                        } else {
+                            alert('操作失败: ' + data.error);
+                        }
+                    });
+            }
+        }
+    </script>
+</body>
+</html>

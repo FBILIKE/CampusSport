@@ -1,0 +1,378 @@
+.chat-page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f5f5f5;
+}
+
+/* 头部 */
+.header {
+  background: white;
+  padding: 20rpx 30rpx;
+  border-bottom: 1rpx solid #eee;
+  display: flex;
+  align-items: center;
+  height: 100rpx;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.header-back {
+  font-size: 40rpx;
+  margin-right: 20rpx;
+  color: #07C160;
+}
+
+.header-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.header-name {
+  font-size: 34rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.header-department {
+  font-size: 24rpx;
+  color: #666;
+  margin-top: 4rpx;
+}
+
+.header-actions {
+  margin-left: auto;
+}
+
+.action-btn {
+  font-size: 36rpx;
+  color: #666;
+  padding: 10rpx;
+}
+
+/* 聊天容器 - 新增外层容器 */
+.chat-container {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 聊天区域 */
+.chat-area {
+  flex: 1;
+  height: 100%;
+  padding: 20rpx;
+  box-sizing: border-box;
+}
+
+.messages {
+  min-height: 100%;
+}
+
+/* 滚动到底部按钮 */
+.scroll-to-bottom {
+  position: absolute;
+  right: 30rpx;
+  bottom: 30rpx;
+  width: 80rpx;
+  height: 80rpx;
+  background: rgba(0, 0, 0, 0.6);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 36rpx;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(20rpx);
+  transition: all 0.3s;
+  z-index: 10;
+}
+
+.scroll-to-bottom.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.scroll-to-bottom:active {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+/* 时间分隔 */
+.time-divider {
+  text-align: center;
+  margin: 30rpx 0;
+}
+
+.time-divider text {
+  background: rgba(0,0,0,0.1);
+  color: #666;
+  padding: 8rpx 20rpx;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+}
+
+/* 消息行 */
+.message-row {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 30rpx;
+}
+
+/* 我的消息在右边 */
+.my-message {
+  justify-content: flex-end;
+}
+
+/* 对方消息在左边 */
+.other-message {
+  justify-content: flex-start;
+}
+
+/* 头像 */
+.avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 10rpx;
+  flex-shrink: 0;
+}
+
+/* 我的消息：头像在右 */
+.my-message .avatar {
+  margin-left: 20rpx;
+  order: 2;
+}
+
+/* 对方消息：头像在左 */
+.other-message .avatar {
+  margin-right: 20rpx;
+}
+
+/* 消息气泡 */
+.message-bubble {
+  max-width: 500rpx;
+  position: relative;
+}
+
+/* 我的消息气泡（右边）- 绿色 */
+.my-message .message-bubble {
+  background: #07C160;
+  border-radius: 20rpx;
+  border-top-right-radius: 4rpx;
+  padding: 20rpx;
+}
+
+/* 对方消息气泡（左边）- 白色 */
+.other-message .message-bubble {
+  background: white;
+  border-radius: 20rpx;
+  border-top-left-radius: 4rpx;
+  padding: 20rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0,0,0,0.1);
+}
+
+/* 消息内容 */
+.message-content {
+  font-size: 32rpx;
+  line-height: 1.4;
+  word-break: break-word;
+  display: block;
+}
+
+/* 我的消息文字颜色 */
+.my-message .message-content {
+  color: white;
+}
+
+/* 对方消息文字颜色 */
+.other-message .message-content {
+  color: #333;
+}
+
+/* 消息状态 */
+.message-status {
+  margin-top: 10rpx;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.my-message .time {
+  font-size: 22rpx;
+  color: rgba(255,255,255,0.7);
+  margin-right: 10rpx;
+}
+
+.other-message .time {
+  font-size: 22rpx;
+  color: #999;
+  margin-right: 10rpx;
+}
+
+.status {
+  font-size: 22rpx;
+}
+
+.status.sending {
+  color: #FF9500;
+}
+
+.status.failed {
+  color: #FF3B30;
+}
+
+/* 输入区域 */
+.input-area {
+  background: white;
+  padding: 20rpx 30rpx;
+  border-top: 1rpx solid #eee;
+  display: flex;
+  align-items: center;
+  min-height: 120rpx;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.input-field {
+  flex: 1;
+  background: #f8f8f8;
+  border-radius: 40rpx;
+  padding: 20rpx 30rpx;
+  font-size: 32rpx;
+  margin-right: 20rpx;
+  min-height: 80rpx;
+  box-sizing: border-box;
+}
+
+.send-btn {
+  background: #07C160;
+  color: white;
+  border: none;
+  border-radius: 40rpx;
+  padding: 20rpx 40rpx;
+  font-size: 32rpx;
+  min-width: 120rpx;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.send-btn:disabled {
+  background: #cccccc;
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 200rpx 40rpx;
+  color: #999;
+}
+
+.empty-icon {
+  font-size: 120rpx;
+  display: block;
+  margin-bottom: 30rpx;
+}
+
+.empty-text {
+  font-size: 32rpx;
+  display: block;
+  margin-bottom: 20rpx;
+}
+
+.empty-tip {
+  font-size: 28rpx;
+  display: block;
+}
+
+/* 加载状态 */
+.loading-state {
+  text-align: center;
+  padding: 100rpx 40rpx;
+  color: #666;
+  font-size: 28rpx;
+}
+
+.load-more {
+  text-align: center;
+  padding: 30rpx;
+  color: #07C160;
+  font-size: 28rpx;
+}
+
+/* 系统消息 */
+.system-message {
+  text-align: center;
+  margin: 20rpx 0;
+}
+
+.system-content {
+  background: rgba(0,0,0,0.1);
+  padding: 10rpx 30rpx;
+  border-radius: 20rpx;
+  font-size: 24rpx;
+  color: #666;
+  display: inline-block;
+}
+
+/* 已读状态 */
+.read-status {
+  font-size: 22rpx;
+  color: rgba(255,255,255,0.7);
+  margin-left: 10rpx;
+}
+
+/* 对话菜单 */
+.conversation-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s;
+}
+
+.conversation-menu.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.menu-content {
+  background: white;
+  width: 100%;
+  border-radius: 20rpx 20rpx 0 0;
+  transform: translateY(100%);
+  transition: transform 0.3s;
+}
+
+.conversation-menu.show .menu-content {
+  transform: translateY(0);
+}
+
+.menu-item {
+  padding: 30rpx;
+  text-align: center;
+  border-bottom: 1rpx solid #eee;
+  font-size: 32rpx;
+}
+
+.menu-item.cancel {
+  color: #666;
+  border-bottom: none;
+}
+
+.menu-item:active {
+  background: #f8f8f8;
+}

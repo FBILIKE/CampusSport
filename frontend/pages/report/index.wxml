@@ -1,0 +1,139 @@
+<!-- pages/report/index.wxml -->
+<view class="report-container">
+  <!-- 使用默认导航栏 -->
+  
+  <!-- 主要内容区域 - 使用精确高度计算 -->
+  <view class="main-content">
+    <scroll-view class="scroll-content" scroll-y="true">
+      <!-- 被举报用户卡片 -->
+      <view class="user-card" wx:if="{{reportedUser}}">
+        <view class="card-header">
+          <text class="card-title">被举报用户</text>
+        </view>
+        <view class="user-info">
+          <image class="user-avatar" src="{{reportedUser.avatar || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+          <view class="user-details">
+            <text class="user-nickname">{{reportedUser.nickname}}</text>
+            <view class="user-meta">
+              <text class="meta-item">学号: {{reportedUser.username}}</text>
+              <text class="meta-item">{{reportedUser.department}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 举报表单卡片 -->
+      <view class="form-card">
+        <view class="card-header">
+          <text class="card-title">举报信息</text>
+        </view>
+
+        <!-- 举报类型 -->
+        <view class="form-item">
+          <text class="form-label">举报类型</text>
+          <picker 
+            class="type-picker" 
+            range="{{reportTypes}}" 
+            range-key="label" 
+            value="{{reportTypeIndex}}" 
+            bindchange="onReportTypeChange"
+          >
+            <view class="picker-display">
+              <text class="picker-text">{{reportTypes[reportTypeIndex].label}}</text>
+              <text class="picker-arrow">›</text>
+            </view>
+          </picker>
+        </view>
+
+        <!-- 举报内容 -->
+        <view class="form-item">
+          <text class="form-label">举报内容</text>
+          <view class="textarea-container">
+            <textarea 
+              class="content-textarea" 
+              placeholder="请详细描述举报原因和具体情况，至少10个字..."
+              value="{{form.content}}" 
+              bindinput="onContentInput" 
+              maxlength="300"
+              show-confirm-bar="{{false}}"
+              auto-height="{{true}}"
+            />
+            <view class="textarea-footer">
+              <text class="word-count {{form.content.length < 10 ? 'warning' : ''}}">
+                {{form.content.length}}/300
+              </text>
+              <text class="word-tip" wx:if="{{form.content.length < 10}}">至少10个字</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 证据上传 -->
+        <view class="form-item">
+          <text class="form-label">证据截图</text>
+          <text class="form-tip">（选填，最多3张图片）</text>
+          
+          <view class="upload-section">
+            <view class="upload-grid">
+              <view 
+                class="upload-item" 
+                wx:for="{{evidenceList}}" 
+                wx:key="*this"
+                data-index="{{index}}"
+              >
+                <image 
+                  class="upload-image" 
+                  src="{{item}}" 
+                  mode="aspectFill"
+                  bindtap="previewImage"
+                  data-index="{{index}}"
+                />
+                <view class="image-actions">
+                  <view class="delete-btn" bindtap="deleteImage" data-index="{{index}}">
+                    <text class="delete-icon">×</text>
+                  </view>
+                </view>
+              </view>
+              
+              <view 
+                class="upload-btn" 
+                bindtap="onChooseEvidence"
+                wx:if="{{evidenceList.length < 3}}"
+              >
+                <view class="upload-icon">+</view>
+                <text class="upload-text">添加图片</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 举报须知卡片 -->
+      <view class="notice-card">
+        <view class="card-header">
+          <text class="card-title">举报须知</text>
+          <text class="notice-icon">📝</text>
+        </view>
+        <view class="notice-content">
+          <text class="notice-item">• 请确保举报内容真实有效</text>
+          <text class="notice-item">• 恶意举报可能会影响您的账号信誉</text>
+          <text class="notice-item">• 管理员会在24小时内处理您的举报</text>
+          <text class="notice-item">• 请提供详细的描述和证据</text>
+        </view>
+      </view>
+
+      <!-- 底部安全区域 -->
+      <view class="safe-area"></view>
+    </scroll-view>
+  </view>
+
+  <!-- 底部提交按钮 -->
+  <view class="submit-section">
+    <button 
+      class="submit-btn {{!canSubmit ? 'disabled' : ''}}" 
+      bindtap="onSubmit"
+      disabled="{{!canSubmit}}"
+    >
+      <text class="submit-text">{{isSubmitting ? '提交中...' : '提交举报'}}</text>
+    </button>
+  </view>
+</view>
